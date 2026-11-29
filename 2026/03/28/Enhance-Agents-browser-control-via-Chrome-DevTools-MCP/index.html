@@ -108,7 +108,7 @@
 <meta property="og:image" content="https://wangwei1237.github.io/2026/03/28/Enhance-Agents-browser-control-via-Chrome-DevTools-MCP/4.jpg">
 <meta property="og:image" content="https://wangwei1237.github.io/2026/03/28/Enhance-Agents-browser-control-via-Chrome-DevTools-MCP/5.jpg">
 <meta property="article:published_time" content="2026-03-28T08:38:18.000Z">
-<meta property="article:modified_time" content="2026-11-29T08:35:58.818Z">
+<meta property="article:modified_time" content="2026-11-29T08:40:30.995Z">
 <meta property="article:author" content="Wang Wei">
 <meta property="article:tag" content="Chrome DevTools MCP">
 <meta property="article:tag" content="Browser use">
@@ -269,7 +269,7 @@
     class D,E,F envNode;
     class G evaluateNode;</pre>
 <p>当然，现实中，很多的应用并非全部都依赖浏览器来做校验。比如：iOS、Android 等的客户端的开发还需要驱动对应的模拟器或者真机来调试。但是，本文主要介绍的还是 AI Coding Agent 与浏览器的交互。</p>
-<h2 id="Playwright">Playwright</h2>
+<h2 id="playwright">Playwright</h2>
 <p>Playwright 原本是微软开源的现代 Web 自动化测试框架。在 Agent 爆发的早期，它成为了几乎所有 LLM 控制浏览器的底层“发动机”。大模型输出 Python 或 Node.js 代码，由 Playwright 翻译为底层的 WebSocket 指令发送给浏览器。</p>
 <p>Playwright 的设计哲学是隔离与确定性。默认情况下，它每次启动都会拉起一个全新、无头的沙盒浏览器实例。</p>
 <p><strong>Playwright 的优势：</strong></p>
@@ -281,7 +281,7 @@
 <li>高昂的通信延迟： 传统的 Python -&gt; Node.js Server -&gt; 浏览器 架构，在需要高频次拉取几万个 DOM 节点供 LLM 分析时，会产生严重的 IPC（进程间通信）延迟。</li>
 </ul>
 <p>辅助场景下，Playwright 是流水线上的“无情机器”，适合确定性的 E2E 测试和后台爬虫，但不适合作为需要与人类环境共享上下文的“AI 副驾驶”。</p>
-<h2 id="Browser-use">Browser-use</h2>
+<h2 id="browser-use">Browser-use</h2>
 <p>Browser-use 是目前开源社区极具代表性的高层 Agent 框架。值得注意的是，从 <a target="_blank" rel="noopener" href="https://github.com/browser-use/browser-use/blob/0.6.0rc1/pyproject.toml">0.6.0</a> 版本开始，Browser-use 作了一次重大底层重构：彻底抛弃了 Playwright，全面转向直接使用纯 CDP (Chrome DevTools Protocol) 与浏览器进行通信，以追求更极致的性能。</p>
 <p>Browser-use 的核心哲学是视觉驱动。它不关心网页底层用了什么前端框架，而是直接对网页进行截图，提取出可交互元素的边界框（Bbox），并将这些带有坐标标签的图片喂给具备视觉能力的大模型（如 Claude 3.5 Sonnet）。大模型像人类一样“看”网页，然后输出诸如“点击带有购物车图标的按钮”的自然语言指令。</p>
 <p><strong>Browser-use 的优势：</strong></p>
@@ -291,7 +291,7 @@
 <p>Token 成本与延迟双高： 每执行一步操作，都需要向多模态大模型传输庞大的图像 Token，这在进行大规模自动化评测或高频系统调度时，成本是难以接受的。</p>
 <p>浅层交互限制： 它只能看到网页的“表象”。如果页面由于底层跨域问题加载失败，或者 JavaScript 抛出了深层的堆栈错误，Browser-use 是无法察觉的。</p>
 <p>Browser-use 是灵活的“AI 司机”，非常适合处理面向消费者的非结构化网页任务（如机票比价、数据探索），但在企业级深水区显得有些昂贵且不够深入。</p>
-<h2 id="Chrome-DevTools-MCP">Chrome DevTools MCP</h2>
+<h2 id="chrome-devtools-mcp">Chrome DevTools MCP</h2>
 <p>根据谷歌的开发者文档<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup>：</p>
 <blockquote>
 <p>We shipped an enhancement to the <a target="_blank" rel="noopener" href="https://github.com/ChromeDevTools/chrome-devtools-mcp">Chrome DevTools MCP</a> server that many of our users have been asking for: the ability for coding agents to directly connect to active browser sessions.</p>
@@ -302,7 +302,7 @@
 <li><strong>访问正在使用浏览器控制台会话</strong>：当在 Chrome DevTools 网络面板中发现一个失败的网络请求时，可以直接选择该请求并让 AI Coding Agent 进行分析，这种 AI Coding Agent 与 人之间无缝协同的新能力让我感到非常兴奋。</li>
 </ul>
 <p>如上的功能主要受益于谷歌 在 Chrome M144（beta）版本中新增的一项远程调试的功能：该功能允许 Chrome DevTools MCP 服务器接受远程调试请求。默认情况下，Chrome 会禁用远程调试连接，可以通过 <code>chrome://inspect#remote-debugging</code> 来启用该功能。</p>
-<h2 id="Gemini-CLI-控制-Chrome">Gemini CLI 控制 Chrome</h2>
+<h2 id="gemini-cli-控制-chrome">Gemini CLI 控制 Chrome</h2>
 <p>1.<strong>开启远程调试</strong></p>
 <p>在 Chrome 中访问 <code>chrome://inspect#remote-debugging</code> 并启用远程调试功能。</p>
 <p><img src="/2026/03/28/Enhance-Agents-browser-control-via-Chrome-DevTools-MCP/2.png" alt=""></p>

@@ -120,7 +120,7 @@
 <meta property="og:image" content="https://wangwei1237.github.io/2025/05/04/Quickly-Deploy-the-LLM-Model-Using-Aliyun-PAI-DSW/qwen_url.png">
 <meta property="og:image" content="https://wangwei1237.github.io/2025/05/04/Quickly-Deploy-the-LLM-Model-Using-Aliyun-PAI-DSW/qwen3_iterm.png">
 <meta property="article:published_time" content="2025-05-04T16:43:52.000Z">
-<meta property="article:modified_time" content="2026-11-29T08:35:59.124Z">
+<meta property="article:modified_time" content="2026-11-29T08:40:31.349Z">
 <meta property="article:author" content="Wang Wei">
 <meta property="article:tag" content="GPU">
 <meta property="article:tag" content="模型部署">
@@ -246,7 +246,7 @@
 <p>但是，如果连 <a target="_blank" rel="noopener" href="https://www.nvidia.cn/geforce/graphics-cards/40-series/rtx-4080-family/">RTX 4080</a> 这样的消费级显卡都没有，或者说我们并不想购买一张显卡来部署模型，那么我们又如何来部署模型呢？另外，虽然 Qwen2.5-VL-3B 的模型文件大小仅为 7GB 左右，但是如果我们的网络带宽比较低的时候，下载模型文件也会是一个比较耗时的过程。</p>
 <span id="more"></span>
 <p>所以，模型参数量变小之后，我们部署模型的门槛虽然看起来降低了，但因为显卡的缺乏、网络带宽的不足、基础环境的依赖——python版本、pytorch 版本、CUDA 驱动——等诸多因素，实际上我们部署模型的门槛并没有降低。</p>
-<h2 id="PAI-DSW-的特点">PAI-DSW 的特点</h2>
+<h2 id="pai-dsw-的特点">PAI-DSW 的特点</h2>
 <p>PAI-DSW 是阿里云为算法开发者量身打造的云端深度学习开发环境，内置 JupyterLab、WebIDE 及 Terminal，无需任何运维配置即可编写、调试及运行 Python 代码。</p>
 <p>在 PAI-DSW 中，还预装了 <code>ModelScope Library</code> 以方便我们便捷的使用 <a target="_blank" rel="noopener" href="https://modelscope.cn/models">ModelScope</a> 上的模型，同时还会提供不同的基础环境镜像供我们选择，我们可以根据自己的需求选择不同的基础环境镜像，例如镜像 modelscope:1.25.0-pytorch2.6.0-gpu-py311-cu124-ubuntu22.04 中指定了：</p>
 <ul>
@@ -266,7 +266,7 @@
 <li>NVIDIA P100</li>
 </ul>
 <p>总之，通过 ModelScope Library 和 PAI-DSW，我们可以在云端快速部署模型，避免了 GPU 的缺乏、网络带宽的不足、基础环境的依赖等诸多因素对我们部署模型的影响。</p>
-<h2 id="申请-PAI-DSW-实例">申请 PAI-DSW 实例</h2>
+<h2 id="申请-pai-dsw-实例">申请 PAI-DSW 实例</h2>
 <p>API-DSW 提供了 每月 250 计算时（大约 35 个小时）、共计 3 个月的 <a target="_blank" rel="noopener" href="https://free.aliyun.com/?spm=5176.14094288.J_8006650780.5.606f130eQcWdIW&amp;productCode=learn">免费试用</a>额度，这对于新手来说，是一个非常好的福利。</p>
 <p><img src="/2025/05/04/Quickly-Deploy-the-LLM-Model-Using-Aliyun-PAI-DSW/201.png" alt=""></p>
 <p>我们可以在 <a target="_blank" rel="noopener" href="https://www.aliyun.com/activity/bigdata/pai/dsw">交互式建模 PAI-DSW</a> 页面根据需求申请 PAI-DSW 实例，我选择的是 <strong>模型开发 按量付费</strong> 的方式，对于该方式，会优先使用免费额度（免费额度仅支持部分 GPU 资源配置），免费额度用完后会按量付费。</p>
@@ -276,7 +276,7 @@
 <p>申请完毕后，我们可以在 <a target="_blank" rel="noopener" href="https://pai.console.aliyun.com/">人工智能平台PAI-控制台</a> 中查看到我们申请的 PAI-DSW 实例。</p>
 <p><img src="/2025/05/04/Quickly-Deploy-the-LLM-Model-Using-Aliyun-PAI-DSW/pai-dsw-instance.png" alt=""></p>
 <p>启动 PAI-DSW 实例后，我们就可以点击 <strong>打开</strong> 按钮，进入到 PAI-DSW 的在线开发环境，在关闭 PAI-DSW 实例前，我们可以点击 <strong>制作镜像</strong> 来保存当前的环境，以方便下次启动实例时可以保存我们当前的操作和环境配置。在我的使用过程中，这一点非常有用也非常便利。</p>
-<h2 id="使用本地-Terminal-连接-DSW-实例">使用本地 Terminal 连接 DSW 实例</h2>
+<h2 id="使用本地-terminal-连接-dsw-实例">使用本地 Terminal 连接 DSW 实例</h2>
 <p>如果希望通过本地工具（VSCode 或 Terminal）远程连接 DSW 实例并进行机器学习开发，可以使用 DSW 提供的 ProxyClient 客户端代理工具。ProxyClient 工具允许我们通过 SSH 远程连接 DSW 实例，实现本地与 DSW 实例的连接。</p>
 <p>具体的操作步骤可以参考 <a target="_blank" rel="noopener" href="https://help.aliyun.com/zh/pai/user-guide/connect-to-a-dsw-instance-over-ssh?spm=a2c4g.11186623.0.0.5a6c22dazl9cXN">PAI-DSW 的官方文档——ProxyClient方式</a>，这里不再赘述。</p>
 <style>.admonition {
@@ -358,8 +358,8 @@
 <div class="admonition warning"><p class="admonition-title">无法使用 ProxyClient 的特殊场景
 </p><p>在我的使用过程中，我发现在某些特殊的场景下，处于安全性的控制，我们是无法使用 ProxyClient 的，例如：使用 <a target="_blank" rel="noopener" href="https://github.com/hiyouga/LLaMA-Factory">LLaMa-Factory</a> 的 <a target="_blank" rel="noopener" href="https://llamafactory.readthedocs.io/en/latest/getting_started/webui.html">WebUI</a> 进行模型的微调时，此时必须使用在线的方式打开 DSW 实例，才能打开 LLaMa-Factory 的 WebUI 界面。</p>
 </div>
-<h2 id="使用-llama-cpp-部署-Qwen3-4B">使用 llama.cpp 部署 Qwen3-4B</h2>
-<h3 id="启动-DSW-实例">启动 DSW 实例</h3>
+<h2 id="使用-llama-cpp-部署-qwen3-4b">使用 llama.cpp 部署 Qwen3-4B</h2>
+<h3 id="启动-dsw-实例">启动 DSW 实例</h3>
 <p>在 <a target="_blank" rel="noopener" href="https://pai.console.aliyun.com/">人工智能平台PAI-控制台</a> 中找到我们申请的 PAI-DSW 实例，并启动。</p>
 <p><img src="/2025/05/04/Quickly-Deploy-the-LLM-Model-Using-Aliyun-PAI-DSW/start_dsw.png" alt=""></p>
 <p><code>ssh dsw-&lt;instanceID&gt;</code> 远程连接到 DSW 实例。</p>
@@ -373,7 +373,7 @@
 <p><img src="/2025/05/04/Quickly-Deploy-the-LLM-Model-Using-Aliyun-PAI-DSW/llama.cpp_cmd.cpp.png" alt=""></p>
 <p>我们可以使用 llama.cpp 目录下的 <code>convert-hf-to-gguf.py</code> 脚本将 Qwen3-4B 的模型文件转换为 GGUF 格式的模型文件。我们可以在 <a target="_blank" rel="noopener" href="https://modelscope.cn/models">ModelScope</a> 上找到 Qwen3-4B 的模型文件，下载完成后，使用 <code>convert-hf-to-gguf.py</code> 脚本进行转换。在使用 <code>convert-hf-to-gguf.py</code> 之前，我们需要首先安装相关的依赖库：</p>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> llama.cpp</span><br><span class="line">pip install -r requirements.txt</span><br></pre></td></tr></tbody></table></figure>
-<h3 id="下载-Qwen3-4B-模型文件">下载 Qwen3-4B 模型文件</h3>
+<h3 id="下载-qwen3-4b-模型文件">下载 Qwen3-4B 模型文件</h3>
 <p>使用 <code>modelscope</code> 命令下载 Qwen3-4B 模型文件：</p>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> /mnt/workspace/models/</span><br><span class="line">modelscope download --model Qwen/Qwen3-4B --local_dir ./Qwen3-4B</span><br></pre></td></tr></tbody></table></figure>
 <p><img src="/2025/05/04/Quickly-Deploy-the-LLM-Model-Using-Aliyun-PAI-DSW/ms_download_llm.png" alt=""></p>
@@ -381,7 +381,7 @@
 <p>使用 <code>convert-hf-to-gguf.py</code> 脚本将 Qwen3-4B 模型文件转换为 GGUF 格式的模型文件：</p>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> llama.cpp</span><br><span class="line">python3 convert_hf_to_gguf.py /mnt/workspace/models/Qwen3-4B</span><br></pre></td></tr></tbody></table></figure>
 <p><img src="/2025/05/04/Quickly-Deploy-the-LLM-Model-Using-Aliyun-PAI-DSW/GGUF.png" alt=""></p>
-<h3 id="llama-cli-运行-Qwen3-4B">llama-cli 运行 Qwen3-4B</h3>
+<h3 id="llama-cli-运行-qwen3-4b">llama-cli 运行 Qwen3-4B</h3>
 <p>通过 <code>llama-cli</code> 启动 Qwen3-4B 的交互模式，以便我们可以通过命令行与模型进行交互。</p>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">llama-cli -m /mnt/workspace/models/Qwen3-4B/Qwen3-4B-F16.gguf \</span><br><span class="line"> --jinja \ </span><br><span class="line"> --color \</span><br><span class="line"> -ngl 99 \</span><br><span class="line"> -fa \</span><br><span class="line"> -sm row \</span><br><span class="line"> --temp 0.6 \</span><br><span class="line"> --top-k 20 \</span><br><span class="line"> --top-p 0.95 \</span><br><span class="line"> --min-p 0 \</span><br><span class="line"> -c 40960 \</span><br><span class="line"> -n 32768 \</span><br><span class="line"> --no-context-shift</span><br></pre></td></tr></tbody></table></figure>
 <ul>
@@ -400,7 +400,7 @@
 <li>–no-context-shift：禁用“滑动窗口”机制，保持固定上下文，适合多轮对话或长文本生成</li>
 </ul>
 <p><img src="/2025/05/04/Quickly-Deploy-the-LLM-Model-Using-Aliyun-PAI-DSW/llama_cli.png" alt=""></p>
-<h3 id="llama-server-运行-Qwen3-8B">llama-server 运行 Qwen3-8B</h3>
+<h3 id="llama-server-运行-qwen3-8b">llama-server 运行 Qwen3-8B</h3>
 <p>通过 <code>llama-server</code> 启动 Qwen3-4B 的服务端，以便可以通过 OpenAI 规范的 API 进行调用。</p>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">./llama-server -m /mnt/workspace/models/Qwen3-4B/Qwen3-4B-F16.gguf \</span><br><span class="line"> --jinja \</span><br><span class="line"> --reasoning-format deepseek \</span><br><span class="line"> -ngl 99 \</span><br><span class="line"> -fa \</span><br><span class="line"> -sm row \</span><br><span class="line"> --temp 0.6 \</span><br><span class="line"> --top-k 20 \</span><br><span class="line"> --top-p 0.95 \</span><br><span class="line"> --min-p 0 \</span><br><span class="line"> -c 40960 \</span><br><span class="line"> -n 32768 \</span><br><span class="line"> --no-context-shift \</span><br><span class="line"> --port 8080</span><br></pre></td></tr></tbody></table></figure>
 <p>我们把 <code>curl</code> 请求组织在脚本 <code>qwen34b.sh</code> 中，脚本内容如下：</p>
