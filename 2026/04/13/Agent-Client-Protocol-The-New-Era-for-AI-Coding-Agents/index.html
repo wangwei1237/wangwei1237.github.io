@@ -106,7 +106,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://wangwei1237.github.io/2026/04/13/Agent-Client-Protocol-The-New-Era-for-AI-Coding-Agents/1.png">
 <meta property="article:published_time" content="2026-04-13T14:58:15.000Z">
-<meta property="article:modified_time" content="2026-11-29T08:27:15.123Z">
+<meta property="article:modified_time" content="2026-11-29T08:35:58.726Z">
 <meta property="article:author" content="Wang Wei">
 <meta property="article:tag" content="ACP">
 <meta property="article:tag" content="AI Coding Agent">
@@ -232,7 +232,7 @@
 <p>10 年前，也就是 2016 年，为了解决 VS Code 多语言支持重复开发的问题，微软团队基于 <a target="_blank" rel="noopener" href="https://github.com/Microsoft/TypeScript/tree/main/src/server">TypeScript Server</a> 的通信机制，开始设计通用协议，以解决编辑器与语言服务解耦。<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup> 同年的 6 月 27 日，微软在 DevNation 大会上正式宣布开源 LSP，从而解决了“针对同一语言，每个编辑器都要重写一遍智能提示”的噩梦，也标志着现代 IDE 进入了新的时代。<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup></p>
 <p>多年以后，同样的情况出现在了 AI Coding Agent 的领域——2025 年 8 月 27 日，Zed Industries 在博客 <a target="_blank" rel="noopener" href="https://zed.dev/blog/bring-your-own-agent-to-zed">Bring Your Own Agent to Zed — Featuring Gemini CLI</a> 中正式公开 ACP 协议，并推出 Zed 中整合的 Gemini CLI 作为首个 ACP 的参考实现。<sup class="footnote-ref"><a href="#fn3" id="fnref3">[3]</a></sup></p>
 <span id="more"></span>
-<h2 id="为什么需要-acp？">为什么需要 ACP？</h2>
+<h2 id="为什么需要-ACP？">为什么需要 ACP？</h2>
 <p>截至目前，市面上已有至少 17 款成熟的 AI Coding Agent（Claude Code、Cursor、Codex CLI、Gemini CLI、Windsurf、Cline、goose、Kimi CLI、OpenCode……）。同时，至少有 6~7 款主流的编码 IDE（VS Code、IntelliJ/JetBrains、Zed、Neovim、Cursor……）。</p>
 <p>每一个 AI Coding Agent 都需要与不同的 IDE 进行集成。如果想在 JetBrains 中使用 Claude Code？JetBrains 团队就得在 JetBrains IDE 中开发适配 Claude Code。想在 Neovim 中使用 Claude Code？不好意思，也得重新适配。</p>
 <p>这种重复的集成工作，反反复复地出现在整个工具链生态，不仅造成了厂商锁定效应，还拖慢了创新步伐。</p>
@@ -317,7 +317,7 @@
 <p>通俗地说，就是“一旦上了贼船，就很难下来”。</p>
 </div>
 <p>而 ACP 协议就是为了解决这个问题而提出，它的作用和 10 年前的 LSP 协议一样，都是为了建立一套通用标准，从而实现 AI Coding Agent 与 IDE 之间的解耦。</p>
-<h2 id="acp-的时间节点">ACP 的时间节点</h2>
+<h2 id="ACP-的时间节点">ACP 的时间节点</h2>
 <p>2025 年初，Zed Industries 团队正在优化 “agentic editing” 功能，恰在此时，谷歌方面联系到他们，希望与 Zed 探讨如何在 Zed 中更深度地集成 Gemini CLI。尽管当时 Zed 已经可以在其嵌入式终端中运行 Gemini CLI 了，但通过 ANSI 转义码进行通信的方式，无法满足现代 IDE 丰富交互的需求。</p>
 <p>正如 Zed 在博客中说的那样<sup class="footnote-ref"><a href="#fn3" id="fnref3:1">[3:1]</a></sup>：“我们需要一种比 ANSI 转义码更结构化的通信方式。” 这促成了 ACP 的诞生——一个极简的 JSON-RPC 框架，它允许任意 Client 通过定义完善的 schema 与任意 Agent 进行通信。</p>
 <blockquote>
@@ -328,7 +328,7 @@
 </blockquote>
 <p>ACP 协议于 2025 年 8 月推出，以 Gemini CLI 作为参考实现，同年 9 月便迅速集成了 Claude Code，同年 10 月又迅速集成了 Codex……</p>
 <p>如今，ACP 是一款采用 Apache 2.0 开源许可协议的项目，背后有 Zed、谷歌、JetBrains 等行业巨头以及日益壮大的 IDE 插件开发者社区提供支持。我们可以在 ACP 协议的官网查看目前所有的 <a target="_blank" rel="noopener" href="https://agentclientprotocol.com/get-started/agents">Clients</a> 和 <a target="_blank" rel="noopener" href="https://agentclientprotocol.com/get-started/clients">Agents</a>。</p>
-<h2 id="acp-协议简介">ACP 协议简介</h2>
+<h2 id="ACP-协议简介">ACP 协议简介</h2>
 <p>ACP 是一种 JSON-RPC 2.0 协议，其核心原则简单明了：</p>
 <ul>
 <li>Client：各类编辑器，如 Zed、JetBrains、VS Code 等，主要负责管理用户的编程环境</li>
@@ -336,8 +336,8 @@
 <li>Client 与 Agent 之间通过标准输入输出流通信（智能体以子进程形式运行），或通过 HTTP 协议通信（远程智能体）</li>
 </ul>
 <p>关于 ACP 协议的详细内容，此处不再过多介绍了，具体可以参见：<a target="_blank" rel="noopener" href="https://agentclientprotocol.com/get-started/introduction">ACP 协议的官网</a>。</p>
-<h2 id="acp-中的核心概念与流程">ACP 中的核心概念与流程</h2>
-<h3 id="ide-与-agent-的-acp-通信">IDE 与 Agent 的 ACP 通信</h3>
+<h2 id="ACP-中的核心概念与流程">ACP 中的核心概念与流程</h2>
+<h3 id="IDE-与-Agent-的-ACP-通信">IDE 与 Agent 的 ACP 通信</h3>
 <pre class="mermaid">flowchart LR
   subgraph ClientEditor ["Client (Editor)"]
       Editor["Zed / JetBrains / Neovim"]
@@ -352,7 +352,7 @@
   Agent -- "fs/read_text_file" --&gt; Editor
   Agent -- "terminal/create" --&gt; Editor
   Agent -- "request_permission" --&gt; Editor</pre>
-<h3 id="acp-的全生命周期图">ACP 的全生命周期图</h3>
+<h3 id="ACP-的全生命周期图">ACP 的全生命周期图</h3>
 <pre class="mermaid">sequenceDiagram
   participant User
   participant Client as Client (Zed)
@@ -395,7 +395,7 @@
 
   Note over Client, Agent: 6. Completion
   Agent--&gt;&gt;Client: session/prompt response (end_turn)</pre>
-<h3 id="terminals-命令的时序图">Terminals 命令的时序图</h3>
+<h3 id="Terminals-命令的时序图">Terminals 命令的时序图</h3>
 <pre class="mermaid">sequenceDiagram
   participant Agent
   participant Client
@@ -431,7 +431,7 @@
 
   Client--&gt;&gt;Agent: { outcome: "selected", optionId: "allow_once" }
   Note left of Agent: Proceeds with tool execution</pre>
-<h2 id="acp-协议的优点">ACP 协议的优点</h2>
+<h2 id="ACP-协议的优点">ACP 协议的优点</h2>
 <h3 id="1-摆脱厂商绑定">1. 摆脱厂商绑定</h3>
 <p>还记得我们当初不得不在 Cursor、VS Code 或是特定终端代理之间艰难抉择的情况吗？有了 ACP 协议，我们完全可以根据自己的喜好选择最趁手的编辑器，再根据当前的任务需求选择最合适的代理：</p>
 <ul>

@@ -113,7 +113,7 @@
 <meta property="og:image" content="https://wangwei1237.github.io/2025/06/14/Deploy-vui-audio-model/vui_demo_4.png">
 <meta property="og:image" content="https://wangwei1237.github.io/2025/06/14/Deploy-vui-audio-model/gradio_data.png">
 <meta property="article:published_time" content="2025-06-14T10:32:41.000Z">
-<meta property="article:modified_time" content="2026-11-29T08:27:15.214Z">
+<meta property="article:modified_time" content="2026-11-29T08:35:58.801Z">
 <meta property="article:author" content="Wang Wei">
 <meta property="article:tag" content="TTS">
 <meta property="article:tag" content="Vui">
@@ -245,9 +245,9 @@
 <span id="more"></span>
 <p>在 Vui 的推理代码中，使用了 <code>from_pretrained()</code> 或者 <code>hf_hub_download()</code> 等方法直接从 HuggingFace Hub 下载模型文件。但是由于各种原因，如上的方式在模型部署的时候可能会存在一些问题，导致在部署在线推理代码时存在异常。一般而言，HuggingFace Hub 上的大部分模型文件都可以在 <a target="_blank" rel="noopener" href="https://modelscope.cn/">ModelScope</a> 上找到，所以我们可以先从 ModelScope 上下载模型文件，然后修改 Vui 的推理代码，从而实现推理代码的部署。</p>
 <p>本文将介绍如何在阿里云 PAI-DSW 上部署 Vui 模型。</p>
-<h2 id="下载-vui-推理代码">下载 Vui 推理代码</h2>
+<h2 id="下载-Vui-推理代码">下载 Vui 推理代码</h2>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> /mnt/workspace</span><br><span class="line">git <span class="built_in">clone</span> https://github.com/fluxions-ai/vui.git</span><br></pre></td></tr></tbody></table></figure>
-<h2 id="修改-vui-vad-代码">修改 Vui.vad 代码</h2>
+<h2 id="修改-Vui-vad-代码">修改 Vui.vad 代码</h2>
 <p>Vui 项目中，用到了基于深度学习的语音活动检测（VAD, Voice Activity Detection）模型 <code>pyannote/voice-activity-detection</code>，该模型的加载和处理位于 <a target="_blank" rel="noopener" href="https://github.com/fluxions-ai/vui/blob/main/src/vui/vad.py">src/vui/vad.py</a> 代码文件。</p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 模型权重文件</span></span><br><span class="line">VAD_SEGMENTATION_URL = <span class="string">"https://whisperx.s3.eu-west-2.amazonaws.com/model_weights/segmentation/0b5b3216d60a2d32fc086b47ea8c67589aaeb26b7e07fcbe620d6d0b83e209ea/pytorch_model.bin"</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 加载并构造一个包含模型、特征处理器、后处理等步骤的完整语音活动检测的 pipeline</span></span><br><span class="line">pipeline = <span class="literal">None</span></span><br><span class="line">pipeline_name = <span class="string">"pyannote/voice-activity-detection"</span></span><br></pre></td></tr></tbody></table></figure>
 <p>首先，代码中的 <code>VAD_SEGMENTATION_URL</code> 中指定的 URL 目前已经失效。</p>
@@ -343,20 +343,20 @@
 <p>如果模型文件非常小，或者采用类似于 <code>pyannote.audio.Pipeline.from_pretraine()</code> 的方法需要直接从 Hugging Face Hub 上加载模型文件，可以使用 <a target="_blank" rel="noopener" href="https://hf-mirror.com/">hf-mirror</a> 的代理服务。</p>
 <p>除非不得已，否则不建议直接从 Hugging Face Hub 下载模型文件，如果对应的模型在 ModelScope 也存在，建议直接从 ModelScope 上下载。</p>
 </div>
-<h2 id="修改-vui-model-代码">修改 Vui.model 代码</h2>
+<h2 id="修改-Vui-model-代码">修改 Vui.model 代码</h2>
 <p>Vui 项目中，使用了 Google 发布的 <a target="_blank" rel="noopener" href="https://huggingface.co/google/byt5-small">byt5-small</a> 模型，为了避免直接从 Hugging Face Hub 上下载模型文件，我们首先手动从 ModelScope 下载该模型，然后修改 Vui 中的 AutoTokenizer 的加载方式：</p>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> /mnt/workspace/vui</span><br><span class="line">modelscope download --model google/byt5-small --local-dir byt5-small</span><br></pre></td></tr></tbody></table></figure>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Vui</span>(nn.Module):</span><br><span class="line">    BASE = <span class="string">"vui-100m-base.pt"</span></span><br><span class="line">    COHOST = <span class="string">"vui-cohost-100m.pt"</span></span><br><span class="line">    ABRAHAM = <span class="string">"vui-abraham-100m.pt"</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, config: Config = Config(<span class="params"></span>)</span>):</span><br><span class="line">        <span class="built_in">super</span>().__init__()</span><br><span class="line">        <span class="variable language_">self</span>.codec = Fluac.from_pretrained()</span><br><span class="line">        <span class="variable language_">self</span>.config = config</span><br><span class="line">        cfg = config.model</span><br><span class="line">        <span class="variable language_">self</span>.tokenizer = AutoTokenizer.from_pretrained(<span class="string">"/mnt/workspace/vui/byt5-small"</span>)    </span><br></pre></td></tr></tbody></table></figure>
-<h2 id="下载-vui-模型文件">下载 Vui 模型文件</h2>
+<h2 id="下载-Vui-模型文件">下载 Vui 模型文件</h2>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 目前 ModelScope 上还未提供 Vui 模型文件</span></span><br><span class="line"><span class="built_in">cd</span> /mnt/workspace/models</span><br><span class="line">huggingface-cli download --resume-download fluxions/vui --local-dir vui</span><br><span class="line"></span><br><span class="line"><span class="comment"># 将模型文件复制到 Vui 的代码目录下</span></span><br><span class="line"><span class="built_in">cd</span> /mnt/workspace/vui/src/vui &amp;&amp; <span class="built_in">cp</span> -r /mnt/workspace/models/vui/*.pt .</span><br></pre></td></tr></tbody></table></figure>
-<h2 id="申请公网-ip">申请公网 IP</h2>
+<h2 id="申请公网-IP">申请公网 IP</h2>
 <p>根据 <a href="/2025/05/04/Quickly-Deploy-the-LLM-Model-Using-Aliyun-PAI-DSW/">使用阿里云PAI-DSW快速部署模型</a> 中的 <strong>在公网中访问实例中的服务</strong> 部分的说明，为 DSW 实例申请一个公网 IP。</p>
 <p>修改 <code>vui/demo.py</code> 中的代码，在启动 gradio 服务时，指定服务端口：</p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">demo.launch(server_name=<span class="string">"0.0.0.0"</span>, server_port=<span class="number">8080</span>)</span><br></pre></td></tr></tbody></table></figure>
-<h2 id="启动-vui-服务">启动 Vui 服务</h2>
+<h2 id="启动-Vui-服务">启动 Vui 服务</h2>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">conda create -n vui python=3.12</span><br><span class="line">conda activate vui</span><br><span class="line"><span class="built_in">cd</span> /mnt/workspace/vui &amp;&amp; pip install -e .</span><br><span class="line">python demo.py</span><br></pre></td></tr></tbody></table></figure>
 <p><img src="/2025/06/14/Deploy-vui-audio-model/vui_demo_1.jpg" alt=""></p>
-<h2 id="为什么要申请公网-ip">为什么要申请公网 IP</h2>
+<h2 id="为什么要申请公网-IP">为什么要申请公网 IP</h2>
 <p>在阿里云 PAI-DSW 上部署模型时，默认情况下实例是没有公网 IP 的，这意味着外部无法直接访问实例中的服务。为了方便开发者可以通过浏览器通过 WEB UI 访问 DSW 实例中的服务，阿里云提供了一个代理域名。为了安全性，该代理域名只允许在启动 DSW 实例的浏览器中访问，例如 <code>https://935142-proxy-8080.dsw-gateway-cn-hangzhou.data.aliyun.com/</code>。</p>
 <p><img src="/2025/06/14/Deploy-vui-audio-model/vui_demo_2_2.png" alt=""></p>
 <style>.admonition {

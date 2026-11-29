@@ -116,7 +116,7 @@
 <meta property="og:image" content="https://wangwei1237.github.io/2025/12/24/Reflections-on-Agent-Skills/tst.webp">
 <meta property="og:image" content="https://wangwei1237.github.io/2025/12/24/Reflections-on-Agent-Skills/ce-skills.jpg">
 <meta property="article:published_time" content="2025-12-24T10:00:00.000Z">
-<meta property="article:modified_time" content="2026-11-29T08:27:15.623Z">
+<meta property="article:modified_time" content="2026-11-29T08:35:59.159Z">
 <meta property="article:author" content="Wang Wei">
 <meta property="article:tag" content="Claude">
 <meta property="article:tag" content="Claude Code">
@@ -322,7 +322,7 @@
 </div>
 <span id="more"></span>
 <p>等等，我好像想起了另一个类似的技术——<em>微服务</em>。很多工程师会把 <em>微服务</em> 作为一种技术或者一种架构，但实际上，<em>微服务</em> 只是为了让交付节奏更可控、更稳定、更高效的组织结构。为了适应 <em>微服务</em> 这种组织结构，才产生了诸如 <em>Kubernetes</em>、<em>服务网关</em> 等新技术。</p>
-<h2 id="1-skills-的发展节奏">1. Skills 的发展节奏</h2>
+<h2 id="1-Skills-的发展节奏">1. Skills 的发展节奏</h2>
 <ul>
 <li>
 <p>2025 年 10 月 16 日，Anthropic 发布了 <code>Agent Skills</code> 以扩展 Claude 在执行特定任务场景下的性能<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup>。<code>Agent Skills</code> 是一个打包好的目录，该目录下包含了与特定任务相关的指令、脚本和资源。Claude 可以在需要时加载这些内容以完成对应的特定任务。</p>
@@ -341,13 +341,13 @@
 </blockquote>
 </li>
 </ul>
-<h2 id="2-agent-skills">2. Agent Skills</h2>
+<h2 id="2-Agent-Skills">2. Agent Skills</h2>
 <p>根据 Anthropic 的介绍，<code>Agent Skills</code> 就是一个整理并打包好的、包含指令、脚本和资源的目录，<code>Agent</code> 可以动态发现并加载 <code>Agent Skills</code> 目录下的内容，从而使得 <code>Agent</code> 可以在特定任务上有更好的表现。</p>
 <p><code>Agent Skills</code> 的详细的目录规范可以参见：<a target="_blank" rel="noopener" href="https://agentskills.io/specification">Agent Skills-Specification</a>。</p>
 <p>通过 <code>Agent Skills</code>，我们可以把某领域的专业知识打包成可组合、可扩展、可迁移的资源，Claude 可以使用这些资源来扩展能力，从而把通用 <code>Agent</code> 变为符合特定领域需求的专业 <code>Agent</code>。</p>
 <p>为 <code>Agent</code> 构建 <code>Skills</code>，就如同为新员工整理的入职指南文档。我们无需为每个场景构建零散的、定制化的 <code>Agent</code>，我们可以通过沉淀和分享自己的专业知识，并通过可组合的 <code>Skills</code> 以允许我们的 <code>Agent</code> 具备专业化能力<sup class="footnote-ref"><a href="#fn5" id="fnref5">[5]</a></sup>。</p>
 <p><img src="/2025/12/24/Reflections-on-Agent-Skills/e447e5048f150fe4459d8f2585cf3066.png" alt=""></p>
-<h2 id="3-skills-与渐进式信息披露">3. Skills 与渐进式信息披露</h2>
+<h2 id="3-Skills-与渐进式信息披露">3. Skills 与渐进式信息披露</h2>
 <p><code>Agent Skills</code> 的核心设计原则就是 <em>渐进式信息披露</em>，该设计原则使得 <code>Agent Skills</code> 更加灵活性，也使其扩展性更好，最重要的是可以保持与大模型交互过程中的 <code>Context</code> 内容始终保持精简。</p>
 <ol>
 <li><code>SKILL.md</code> 文件中的 <em>YAML</em> 格式的元数据是 <em>渐进式信息披露</em> 的第一层级：Claude 仅根据元数据中提供的信息，就足以知道需要在何时使用哪种 <code>skill</code>。</li>
@@ -372,7 +372,7 @@
 <li>根据 <code>SKILL.md</code> 的描述，Claude 继续选择读取 <code>PDF skill</code> 的 <code>forms.md</code> 文件内容来获取如何填充表单的信息</li>
 <li>最后，Claude 从 <code>PDF skill</code> 加载相关指令后，继续处理用户的任务</li>
 </ol>
-<h2 id="4-skills-与-代码执行">4. Skills 与 代码执行</h2>
+<h2 id="4-Skills-与-代码执行">4. Skills 与 代码执行</h2>
 <p>以本地文件系统构建起来的 <code>Skills</code> 与生俱来的最大优势就是可以直接利用本地文件系统提供的强大能力：<em>Bash 能力</em>、<em>Command 能力</em>、<em>代码脚本能力</em>……</p>
 <p>虽然直接使用大模型也可以完成一项任务，但有的任务更适合通过代码、程序来完成。例如，我们可以让大模型对数据进行排序，但是直接调用本地文件系统中的排序程序反而是一种更高效的任务执行方式。尤其是，当我们需要保持任务结果的确定性时，代码、程序是更为合适的选择，毕竟大模型的执行存在概率性的问题。</p>
 <p>以 <code>PDF skill</code> 中的表单填充能力为例，在 <code>pdf/forms.md</code> 中就明确告知了大模型：如何使执行本地的 python 脚本来完成表单填充任务。</p>
@@ -385,7 +385,7 @@
 <p>hello, my name is wang wei. i am a computer engineer.</p>
 </blockquote>
 <p>于是，我就想用 <code>Skills</code> 来实现：把 PDF 文献中的大写字母转成小写字母，从而提升阅读的效率。当然，这可能并不是一个痛点，但是我们就假定以这个场景来介绍 <code>Skills</code> 如何执通过行本地代码解决这个假定的任务。</p>
-<h3 id="4-1-创建-skill-文件">4.1 创建 SKILL 文件</h3>
+<h3 id="4-1-创建-SKILL-文件">4.1 创建 SKILL 文件</h3>
 <p><img src="/2025/12/24/Reflections-on-Agent-Skills/cc_skill_demo.png" alt=""></p>
 <h3 id="4-2-实现-pdf-lowercase-py">4.2 实现 pdf_lowercase.py</h3>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">main</span>():</span><br><span class="line">    <span class="string">"""主函数"""</span></span><br><span class="line">    <span class="keyword">if</span> <span class="built_in">len</span>(sys.argv) != <span class="number">3</span>:</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">"用法: python pdf_lowercase.py &lt;输入PDF路径&gt; &lt;输出PDF路径&gt;"</span>)</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">"示例: python pdf_lowercase.py input.pdf output.pdf"</span>)</span><br><span class="line">        sys.exit(<span class="number">1</span>)</span><br><span class="line">    </span><br><span class="line">    input_path = sys.argv[<span class="number">1</span>]</span><br><span class="line">    output_path = sys.argv[<span class="number">2</span>]</span><br><span class="line">    </span><br><span class="line">    <span class="comment"># 确保输出目录存在</span></span><br><span class="line">    output_dir = os.path.dirname(output_path)</span><br><span class="line">    <span class="keyword">if</span> output_dir <span class="keyword">and</span> <span class="keyword">not</span> os.path.exists(output_dir):</span><br><span class="line">        os.makedirs(output_dir)</span><br><span class="line">    </span><br><span class="line">    <span class="comment"># 处理PDF</span></span><br><span class="line">    success = process_pdf(input_path, output_path)</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">if</span> success:</span><br><span class="line">        sys.exit(<span class="number">0</span>)</span><br><span class="line">    <span class="keyword">else</span>:</span><br><span class="line">        sys.exit(<span class="number">1</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">"__main__"</span>:</span><br><span class="line">    main()</span><br></pre></td></tr></tbody></table></figure>
@@ -395,7 +395,7 @@
 <p>试想一下，如果有一个 100 页的文档需要转换（当然，实际生活中可能不存在这种场景），如果让大模型来完成转换，首先要面对的问题就是 <code>tokens</code> 成本的问题，其次还有可能会导致 <code>context window</code> 爆炸的问题。但是，如果采用 <code>Skills</code> 调用本地代码的方式，就完美的解决了成本与 <code>context window</code> 的问题。</p>
 <!--video example-->
 <div class="bili_video"><div style="position: relative; width: 100%; height: 0; padding-bottom: 75%;"><iframe src="https://player.bilibili.com/player.html?aid=115772269527051&amp;page=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true" style="position: absolute; width: 100%; height: 100%; left: 0; top: 0;"> </iframe></div></div>
-<h2 id="5-skills-与-mcp">5. Skills 与 MCP</h2>
+<h2 id="5-Skills-与-MCP">5. Skills 与 MCP</h2>
 <p>作为 <code>MCP</code> 的有效补充，<code>Skills</code> 也大大增加了 <em>LLM</em> 的能力边界，让 <em>LLM</em> 可以完成的任务规模得以扩张，<em>LLM</em> 从单点任务跨越到了完成更复杂、更垂直、更专业任务的 <em>pipeline</em>。</p>
 <p>2025 年，12 月 19 日，当 <code>Skills</code> 概念大火的时候，为了避免开发者对 <code>MCP</code> 和 <code>Skills</code> 之间的混淆和误用，Anthropic 发布了一篇博客 <em><a target="_blank" rel="noopener" href="https://claude.com/blog/extending-claude-capabilities-with-skills-mcp-servers">Extending Claude’s capabilities with skills and MCP servers</a></em> 来阐述二者之间的区别与差异，同时还给出了 2 个例子来阐述如何在实际应用中联合使用 <code>MCP</code> 和 <code>Skills</code> 技术完成特定的任务<sup class="footnote-ref"><a href="#fn6" id="fnref6">[6]</a></sup>。</p>
 <blockquote>
@@ -406,7 +406,7 @@
 <p>但是，对于某个垂类行业，例如 <em>科技跟踪日报</em> ——根据每天的各大媒体报道的科技新闻对当前的各方向的技术进行跟踪报道——这种非常垂直的任务，单纯使用 <code>MCP</code> 是不够的。</p>
 <p><code>MCP</code> 只能获取到最新的科技信息，如果根据这些信息撰写出最终的报告，需要一套复杂的业务编排流程。而 <code>Agent Skills</code> 的目标就是用来解决类似规模的垂类任务。</p>
 <p><code>MCP</code> 是工具的开放，而 <code>Agent Skills</code> 则是业务流的开放。</p>
-<h2 id="6-skills-的本质">6. Skills 的本质</h2>
+<h2 id="6-Skills-的本质">6. Skills 的本质</h2>
 <h3 id="6-1-工程上的优化">6.1 工程上的优化</h3>
 <p>在 <code>Skills</code> 之前，<em>科技跟踪日报</em> 可以通过构建一个 <code>Agent</code> 来实现，实现该 <code>Agent</code> 的 <em>系统提示词</em>、<em>业务流</em>、<em>信息处理</em> 等所有的信息都通过硬编码封装在 <code>Agent</code> 中，很难与别人分享，也很难形成规模化的复用。更重要的是，如果要更新 <code>Agent</code> 的能力，还需要手动修改 <em>提示词</em> 或者代码，管理和维护的成本也就相对较高。</p>
 <p>但是，在 <code>Agent Skills</code> 机制下，原来硬编码的 <em>业务流程</em>、<em>系统提示词</em> 等信息都以模块化的方式组织在了 <code>Skills</code> 对应的目录下。我们可以非常方便的把 <em>科技跟踪日报</em> <code>skill</code> 集成到其他的 <code>Agent</code> 以实现对应的能力，我们也可以非常方便的通过修改 <code>SKILL.md</code> 文件中的描述来更新 <code>Agent</code> 的能力。</p>

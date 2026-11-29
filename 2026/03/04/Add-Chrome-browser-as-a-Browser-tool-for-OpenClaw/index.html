@@ -107,7 +107,7 @@
 <meta property="og:image" content="https://wangwei1237.github.io/2026/03/04/Add-Chrome-browser-as-a-Browser-tool-for-OpenClaw/1.png">
 <meta property="og:image" content="https://wangwei1237.github.io/2026/03/04/Add-Chrome-browser-as-a-Browser-tool-for-OpenClaw/github_trends.png">
 <meta property="article:published_time" content="2026-03-04T20:40:37.000Z">
-<meta property="article:modified_time" content="2026-11-29T08:27:15.076Z">
+<meta property="article:modified_time" content="2026-11-29T08:35:58.689Z">
 <meta property="article:author" content="Wang Wei">
 <meta property="article:tag" content="OpenClaw">
 <meta property="article:tag" content="Chrome">
@@ -240,7 +240,7 @@
 <span id="more"></span>
 <p><img src="/2026/03/04/Add-Chrome-browser-as-a-Browser-tool-for-OpenClaw/github_trends.png" alt=""></p>
 <p>在纯净的 Ubuntu 22.04 云主机上以 <code>root</code> 用户安装 Chrome 浏览器并配置 OpenClaw 时，我遇到了不少的坑。本文将详细记录在云主机上从零配置 OpenClaw + Chrome 环境的全过程，避免大家遇到那些让人抓狂的“权限坑”。</p>
-<h2 id="1-chrome-安装避坑">1. Chrome 安装避坑</h2>
+<h2 id="1-Chrome-安装避坑">1. Chrome 安装避坑</h2>
 <p>我在 Ubuntu 22.04 上安装 Chrome 时最开始的方式是执行：<code>apt install chromium-browser</code>。<strong>务必立刻停止这个操作！</strong></p>
 <p><strong>deb to snap transition</strong>：</p>
 <ul>
@@ -350,7 +350,7 @@
 </li>
 </ol>
 </div>
-<h2 id="2-配置-openclaw">2. 配置 OpenClaw</h2>
+<h2 id="2-配置-OpenClaw">2. 配置 OpenClaw</h2>
 <p>安装完 Chrome 浏览器后，必须在 OpenClaw 的网关配置中为 Browser 工具开放权限，并解决云主机 <code>root</code> 运行的核心安全冲突。</p>
 <h3 id="2-1-开启-browser-工具权限">2.1 开启 browser 工具权限</h3>
 <p>OpenClaw 从 3.2 版本开始对工具调用实施了更严格的权限控制，从而希望有效解决饱受诟病的安全问题。针对工具调用的安全控制能力，OpenClaw 3.2 版本增加了：精细化的工具访问控制、执行环境隔离、运行时行为约束等安全策略<sup class="footnote-ref"><a href="#fn4" id="fnref4">[4]</a></sup>。</p>
@@ -363,7 +363,7 @@ It is isolated from your personal browser and is managed through a small local c
 <p>OpenClaw 支持在 <code>openclaw.json</code> 中通过 <code>tools.allow</code>、<code>tools.deny</code> 全局配置工具的黑白名单，并且黑名单优先级高于白名单，从而阻止没有权限的工具发送给模型，进而避免无权限的工具的执行。</p>
 <p>因此，需要首先在全局配置文件 <code>~/.openclaw/openclaw.json</code> 中把 <code>browser</code> 工具加入白名单：</p>
 <figure class="highlight json"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"agents"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"defaults"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"tools"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">        <span class="attr">"allow"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"exec"</span><span class="punctuation">,</span> <span class="string">"shell"</span><span class="punctuation">,</span> <span class="string">"browser"</span><span class="punctuation">,</span> <span class="string">"web_fetch"</span><span class="punctuation">]</span> </span><br><span class="line">      <span class="punctuation">}</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
-<h3 id="2-2-关闭沙箱-no-sandbox-限制">2.2 关闭沙箱（No-Sandbox）限制</h3>
+<h3 id="2-2-关闭沙箱（No-Sandbox）限制">2.2 关闭沙箱（No-Sandbox）限制</h3>
 <p>沙箱是 Chrome 的核心安全机制。当 Chrome 打开一个网页时，它会把网页里的 HTML 渲染、JavaScript 执行等操作，全都关进一个“隔离的 Sandbox” 里运行。<sup class="footnote-ref"><a href="#fn6" id="fnref6">[6]</a></sup></p>
 <p>而在 Linux 的世界中，<code>root</code> 是拥有绝对权限的超级用户，如果以 <code>root</code> 身份运行 Chrome，这就产生了一个巨大的安全悖论：</p>
 <blockquote>

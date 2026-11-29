@@ -109,7 +109,7 @@
 <meta property="og:image" content="https://wangwei1237.github.io/2026/06/28/It-is-time-to-learn-about-git-worktree/3.png">
 <meta property="og:image" content="https://wangwei1237.github.io/2026/06/28/It-is-time-to-learn-about-git-worktree/4.png">
 <meta property="article:published_time" content="2026-06-28T12:58:05.000Z">
-<meta property="article:modified_time" content="2026-11-29T08:27:15.519Z">
+<meta property="article:modified_time" content="2026-11-29T08:35:59.070Z">
 <meta property="article:author" content="Wang Wei">
 <meta property="article:tag" content="git">
 <meta property="article:tag" content="worktree">
@@ -234,19 +234,19 @@
 <p>如果还想并行开发另一个功能，最直观的办法是重新 <code>clone</code> 一份仓库到新目录。这个方案能用，但并不优雅：重复下载、重复安装依赖、重复同步分支，最后还要在多个副本之间来回合并。我们需要一种更轻、更原生、更适合并行开发的方案。于是，git worktree 重新进入了视野。</p>
 <span id="more"></span>
 <p>git worktree 是 Git 中一个长期被低估的能力。它随 Git 2.5 在 2015 年发布，至今已经存在十多年<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup>，但依旧鲜为人知。如果不是 AI Coding Agent 的告诉发展，git worktree 很可能仍然仅仅停留在更新日志中。</p>
-<h2 id="git-worktree-简介">Git Worktree 简介</h2>
+<h2 id="Git-Worktree-简介">Git Worktree 简介</h2>
 <p>根据 Git 官方文档<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup>，<code>git worktree</code> 用于在同一个仓库之上管理多个工作目录。</p>
 <p>在传统 Git 工作流中，我们通常有两种并行方式：在同一个目录里不断切换分支，或者为同一个仓库创建多个 <code>clone</code>。前者会频繁打断当前上下文，尤其是在工作区还存在未提交修改时；后者虽然隔离性更好，但每个克隆都拥有独立的 Git 数据，需要额外同步远端、分支和提交。</p>
 <p>git worktree 提供了第三种选择：为现有仓库创建一个新的工作目录。这个目录看起来像一个独立仓库，有自己的文件树和当前分支；但它并不是一份完整克隆，而是复用主仓库背后的 Git 对象、引用和历史记录。在 linked working tree 中，<code>.git</code> 通常不是目录，而是一个指向主仓库 Git 元数据的普通文件。</p>
 <p><img src="/2026/06/28/It-is-time-to-learn-about-git-worktree/2.png" alt=""></p>
-<h2 id="linked-working-tree">Linked Working Tree</h2>
+<h2 id="Linked-Working-Tree">Linked Working Tree</h2>
 <p>理解 git worktree，需要先区分两个概念：</p>
 <ul>
 <li><strong>主工作目录（Main Working Tree）</strong>：通过 <code>git clone</code> 或 <code>git init</code> 创建的原始仓库目录。它包含完整的 <code>.git</code> 目录，是其他链接工作目录共享 Git 数据的基础。</li>
 <li><strong>链接工作目录（Linked Working Tree）</strong>：通过 <code>git worktree add</code> 创建的额外工作目录。它拥有独立的代码文件和工作区状态，但通过 <code>.git</code> 文件关联到主仓库的 Git 元数据。</li>
 </ul>
 <p>换句话说，worktree 不是“再克隆一份仓库”，而是在同一个仓库历史之上打开多个互相隔离的工作现场。</p>
-<h2 id="创建-worktree">创建 Worktree</h2>
+<h2 id="创建-Worktree">创建 Worktree</h2>
 <p>假设我们正在 <code>feature</code> 分支上开发一个功能，这时线上突然出现一个需要基于 <code>main</code> 紧急修复的 Bug。如果不使用 worktree，通常需要这样操作：</p>
 <ol>
 <li>暂存 <code>feature</code> 分支上的所有改动，并让工作区恢复干净状态</li>
@@ -261,12 +261,12 @@
 <p>执行后，我们会得到两个工作目录：</p>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">project/            <span class="comment"># 继续开发 feature</span></span><br><span class="line">project-hotfix/     <span class="comment"># 专门处理 hotfix</span></span><br></pre></td></tr></tbody></table></figure>
 <p>两个目录共享同一份 Git 历史，但工作区彼此独立。我们可以在 <code>project</code> 中继续开发功能，在 <code>project-hotfix</code> 中修复线上问题，不需要来回 <code>checkout</code>，也不需要临时清空当前工作现场。</p>
-<h2 id="查看-worktree">查看 Worktree</h2>
+<h2 id="查看-Worktree">查看 Worktree</h2>
 <p>若要查看当前仓库关联的所有 worktree，可以使用 <code>git worktree list</code>：</p>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">git worktree list</span><br></pre></td></tr></tbody></table></figure>
 <p>这个命令会列出每个工作目录的本地路径、当前提交哈希，以及该目录正在检出的分支或 HEAD 状态。对于同时处理多个任务的项目来说，它相当于一张本地并行工作区清单。</p>
 <p><img src="/2026/06/28/It-is-time-to-learn-about-git-worktree/3.png" alt=""></p>
-<h2 id="删除-worktree">删除 Worktree</h2>
+<h2 id="删除-Worktree">删除 Worktree</h2>
 <p>为了保持本地目录整洁，完成任务后应及时删除不再需要的 worktree。例如，当 <code>hotfix</code> 修复完成并提交后，可以执行：</p>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">git worktree remove ../project-hotfix</span><br></pre></td></tr></tbody></table></figure>
 <p>这条命令会完成两件事：</p>
@@ -277,7 +277,7 @@
 <p>如果目标工作目录中仍有未提交修改，Git 默认会拒绝删除，以避免误删本地工作。确实需要删除时，可以追加 <code>--force</code>：</p>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">git worktree remove --force ../project-hotfix</span><br></pre></td></tr></tbody></table></figure>
 <p>和所有 <code>-f</code> / <code>--force</code> 参数一样，执行前务必确认里面没有需要保留的修改、未跟踪文件或本地提交。</p>
-<h2 id="worktree-与-branch">Worktree 与 Branch</h2>
+<h2 id="Worktree-与-Branch">Worktree 与 Branch</h2>
 <p>git branch 和 git worktree 不是同一层面的概念<sup class="footnote-ref"><a href="#fn3" id="fnref3">[3]</a></sup>。</p>
 <ul>
 <li>branch 是一条版本线，本质上是指向某个提交的引用。它解决的是“基于哪个版本继续演进”的问题。</li>
@@ -399,7 +399,7 @@
 <div class="admonition note"><p class="admonition-title">branch 是“版本线”，worktree 是“工作现场”
 </p><p>worktree 不是 branch 的替代品。更准确地说，worktree 通常是把某个 branch 检出到另一个目录，让它成为一个独立工作现场。</p>
 </div>
-<h2 id="何时使用-worktree">何时使用 Worktree</h2>
+<h2 id="何时使用-Worktree">何时使用 Worktree</h2>
 <p>在 AI Coding Agent 普及之前，工程师通常只会并行推进一个或少数几个任务，branch 已经足够。但当我们需要同时处理多个任务，尤其是三个以上彼此独立的任务时，worktree 的优势会非常明显：</p>
 <ul>
 <li>一个目录继续主需求开发</li>
@@ -409,14 +409,14 @@
 <li>一个目录交给 Coding Agent 跑长期任务</li>
 </ul>
 <p>worktree 的关键价值不是“多一个 Git 命令”，而是把研发现场从单线程切换升级成多工作区并行。</p>
-<h2 id="coding-agent-中的-worktree">Coding Agent 中的 Worktree</h2>
+<h2 id="Coding-Agent-中的-Worktree">Coding Agent 中的 Worktree</h2>
 <p>在 Coding Agent 场景下，worktree 的价值会进一步放大。Agent 不只是帮我们写几行代码，它往往会执行一个完整任务链：阅读代码、修改文件、安装依赖、运行测试、分析失败、继续修复。如果多个 Agent 或多个任务挤在同一个工作目录里，文件修改、未提交变更、依赖状态和本地服务都很容易互相干扰。</p>
 <p>因此，Codex 和 Claude Code 都把 worktree 作为并行编码的重要基础设施。简单来说：</p>
 <ul>
 <li>对人来说，worktree 是多个独立的工作现场。</li>
 <li>对 Coding Agent 来说，worktree 是多个互不干扰的任务沙箱。</li>
 </ul>
-<h3 id="codex-中的-worktree">Codex 中的 Worktree</h3>
+<h3 id="Codex-中的-Worktree">Codex 中的 Worktree</h3>
 <p>Codex 中的 worktree 主要用于让 Codex 在同一个项目里并行执行多个独立任务，同时不影响我们正在使用的本地工作目录。Codex 文档把这个本地目录称为 <strong>Local checkout</strong>，也就是我们自己创建并日常使用的仓库；Codex 从它创建出来的后台工作目录则称为 <strong>Worktree</strong><sup class="footnote-ref"><a href="#fn4" id="fnref4">[4]</a></sup>。</p>
 <p>可以把这个模型理解为：</p>
 <figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Local checkout   # 前台工作区：我们正在 IDE、终端、开发服务器中使用</span><br><span class="line">Worktree A       # 后台任务：Codex 实现 feature-a</span><br><span class="line">Worktree B       # 后台任务：Codex 修复 bug-b</span><br><span class="line">Worktree C       # 后台任务：Codex 处理代码评审反馈</span><br></pre></td></tr></tbody></table></figure>
@@ -511,7 +511,7 @@
 <li>将 worktree 中的任务 handoff 到 Local，用日常 IDE 和开发服务器做最终检查。</li>
 </ul>
 <p>需要注意的是：worktree 是一个新的 checkout，所以 <code>.gitignore</code> 中忽略的文件默认不会自动出现在 worktree 中，例如 <code>.env</code>、<code>.env.local</code>、本地密钥配置等。如果 Agent 任务依赖这些文件，就需要额外处理。Codex 支持通过 <code>.worktreeinclude</code> 把指定的已忽略文件复制到本地托管的 worktree 中。</p>
-<h3 id="claude-code-中的-worktree">Claude Code 中的 Worktree</h3>
+<h3 id="Claude-Code-中的-Worktree">Claude Code 中的 Worktree</h3>
 <p>Claude Code 对 worktree 的支持更偏 CLI 工作流。它提供 <code>--worktree</code> / <code>-w</code> 参数，用于在独立 worktree 中启动一个 Claude Code 会话<sup class="footnote-ref"><a href="#fn5" id="fnref5">[5]</a></sup>：</p>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">claude --worktree feature-auth</span><br><span class="line">claude --worktree bugfix-123</span><br></pre></td></tr></tbody></table></figure>
 <p>默认情况下，Claude Code 会在仓库根目录下的 <code>.claude/worktrees/&lt;name&gt;/</code> 创建 worktree，并创建名为 <code>worktree-&lt;name&gt;</code> 的分支。例如：</p>

@@ -116,7 +116,7 @@
 <meta property="og:image" content="https://wangwei1237.github.io/2026/10/27/OpenTelemetry-in-Agent-Optimization/10.png">
 <meta property="og:image" content="https://wangwei1237.github.io/2026/10/27/OpenTelemetry-in-Agent-Optimization/11.png">
 <meta property="article:published_time" content="2026-10-27T19:30:00.000Z">
-<meta property="article:modified_time" content="2026-11-29T08:27:15.558Z">
+<meta property="article:modified_time" content="2026-11-29T08:35:59.103Z">
 <meta property="article:author" content="Wang Wei">
 <meta property="article:tag" content="OpenTelemetry">
 <meta property="article:tag" content="Multi-Agent">
@@ -272,25 +272,25 @@
 <li>Added OpenTelemetry GenAI semantic-convention attributes to trace spans, such as <code>gen_ai.provider.name</code>, <code>gen_ai.conversation.id</code>, <code>gen_ai.tool.name</code> and <code>error.type</code></li>
 </ul>
 </blockquote>
-<p>在 OTel 的加持下，Claude Code 可以将每一次用户交互（<code>interaction</code>）、每一轮模型推理（<code>llm_request</code>）、每一次工具调用的三段式生命周期（<code>tool</code> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> <code>blocked_on_user</code> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> <code>tool.execution</code>）、后台异步派生的 Sub-Agent，以标准 OTLP 协议导出为完整的、结构化的 Span 调用树与事件流。</p>
+<p>在 OTel 的加持下，Claude Code 可以将每一次用户交互（<code>interaction</code>）、每一轮模型推理（<code>llm_request</code>）、每一次工具调用的三段式生命周期（<code>tool</code> $\rightarrow$ <code>blocked_on_user</code> $\rightarrow$ <code>tool.execution</code>）、后台异步派生的 Sub-Agent，以标准 OTLP 协议导出为完整的、结构化的 Span 调用树与事件流。</p>
 <p>OTel 中的 GenAI semantic-convention 不仅是“多了一个看 Token 账单的监控大盘”，而是彻底改变了我们调试与优化 Agent 的工程范式：</p>
 <ul>
 <li>Agent Trajectory 还原：我们可以像剖析分布式微服务一样，在毫秒级精度上看清多 Agent 协同中的每一步操作</li>
-<li>Agent RSI(Recursive Self-Improvement)：当 Agent 执行时的所有 Trace、Log 落盘 DuckDB 后，我们可以直接让 Agent 来分析任务执行 Trace、Trajectory，并精准揪出隐形的权限审查耗时（auto_mode）、死循环排查、工具报错拦截以及编排流程中的冗余环节，形成 <strong>“任务执行 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> OTel 采集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> 瓶颈归因 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> Agent RSI <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> Trace 闭环验证”</strong> 的 Looping Engineering。</li>
+<li>Agent RSI(Recursive Self-Improvement)：当 Agent 执行时的所有 Trace、Log 落盘 DuckDB 后，我们可以直接让 Agent 来分析任务执行 Trace、Trajectory，并精准揪出隐形的权限审查耗时（auto_mode）、死循环排查、工具报错拦截以及编排流程中的冗余环节，形成 <strong>“任务执行 $\rightarrow$ OTel 采集 $\rightarrow$ 瓶颈归因 $\rightarrow$ Agent RSI $\rightarrow$ Trace 闭环验证”</strong> 的 Looping Engineering。</li>
 </ul>
-<h2 id="1-为-claude-增加-otel">1. 为 Claude 增加 OTel</h2>
+<h2 id="1-为-Claude-增加-OTel">1. 为 Claude 增加 OTel</h2>
 <h3 id="安装-otel-desktop-viewer">安装 otel-desktop-viewer</h3>
 <p><a target="_blank" rel="noopener" href="https://github.com/CtrlSpice/otel-desktop-viewer">otel-desktop-viewer</a> 是一个编译好的 golang 单文件二进制程序，内置了 OTLP gRPC/HTTP 接收器、DuckDB 数据库和前端 Web 界面。</p>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ brew tap ctrlspice/homebrew-otel-desktop-viewer</span><br><span class="line">$ brew trust ctrlspice/otel-desktop-viewer</span><br><span class="line">$ brew install otel-desktop-viewer</span><br></pre></td></tr></tbody></table></figure>
 <p>启动 otel-desktop-viewer：</p>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ <span class="built_in">nohup</span> otel-desktop-viewer --host 0.0.0.0 --db otel &gt;otel.log 2&gt;&amp;1 &amp;</span><br></pre></td></tr></tbody></table></figure>
 <p><img src="/2026/10/27/OpenTelemetry-in-Agent-Optimization/2.png" alt=""></p>
-<h3 id="配置-claude-code">配置 Claude Code</h3>
+<h3 id="配置-Claude-Code">配置 Claude Code</h3>
 <p>为了让 OTel 既能拿到结构化 Span 耗时，又能拿到完整的 Prompt、Assistant 回复与工具输入输出详情，我们在 <code>~/.claude/settings.json</code> 的 <code>env</code> 中开启全量遥测开关，并通过 OTLP gRPC 把相关数据发送到本地的 <code>otel-desktop-viewer</code>：</p>
 <figure class="highlight json"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"env"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"CLAUDE_CODE_ENABLE_TELEMETRY"</span><span class="punctuation">:</span> <span class="string">"1"</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"CLAUDE_CODE_ENHANCED_TELEMETRY_BETA"</span><span class="punctuation">:</span> <span class="string">"1"</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"OTEL_TRACES_EXPORTER"</span><span class="punctuation">:</span> <span class="string">"otlp"</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"OTEL_METRICS_EXPORTER"</span><span class="punctuation">:</span> <span class="string">"otlp"</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"OTEL_LOGS_EXPORTER"</span><span class="punctuation">:</span> <span class="string">"otlp"</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"OTEL_EXPORTER_OTLP_PROTOCOL"</span><span class="punctuation">:</span> <span class="string">"grpc"</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"OTEL_EXPORTER_OTLP_ENDPOINT"</span><span class="punctuation">:</span> <span class="string">"http://localhost:4317"</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"OTEL_SERVICE_NAME"</span><span class="punctuation">:</span> <span class="string">"claude"</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"OTEL_LOG_USER_PROMPTS"</span><span class="punctuation">:</span> <span class="string">"1"</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"OTEL_LOG_ASSISTANT_RESPONSES"</span><span class="punctuation">:</span> <span class="string">"1"</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"OTEL_LOG_TOOL_DETAILS"</span><span class="punctuation">:</span> <span class="string">"1"</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"OTEL_LOG_TOOL_CONTENT"</span><span class="punctuation">:</span> <span class="string">"1"</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"OTEL_LOG_RAW_API_BODIES"</span><span class="punctuation">:</span> <span class="string">"1"</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
 <p>重启 Claude Code，然后输入 hello，我们就能够在 <code>otel-desktop-viewer</code> 的 WebUI 中看到这条 Trace。<br>
 <img src="/2026/10/27/OpenTelemetry-in-Agent-Optimization/3.png" alt=""></p>
-<h2 id="2-opentelemetry-优化-agent-实践">2. OpenTelemetry 优化 Agent 实践</h2>
+<h2 id="2-OpenTelemetry-优化-Agent-实践">2. OpenTelemetry 优化 Agent 实践</h2>
 <p>在 <a href="/2026/07/18/Git-Worktree-Based-on-Multiple-Repositories-for-Coding-Agent/">面向 Coding Agent 的多仓库 Git Worktree</a> 中介绍了我们如何在真实项目中构建 7-Agent 全自动研发流水线 <code>/teamwork-preview</code>，并用于开发真实的大模型评测平台。利用 <code>/teamwork-preview</code>，我们可以非常简单的开发一个需求：</p>
 <blockquote>
 <p><strong>需求指令</strong>：<code>/teamwork-preview</code> 把 /leaderboard 页面的title 从“模型排行榜”改为“模型榜单”。</p>
@@ -299,7 +299,7 @@
 <p>其实，我们之前就有个问题：类似如上这种非常简单的需求，如果采用 <code>/teamwork-preview</code>，即便每次就改几行代码，也需要耗时 70 分钟走整个 workflow。有了 OpenTelemetry 的加持，我们可以用 Agent 来更方便的分析了。</p>
 <p><img src="/2026/10/27/OpenTelemetry-in-Agent-Optimization/5.png" alt=""></p>
 <p><img src="/2026/10/27/OpenTelemetry-in-Agent-Optimization/6.png" alt=""></p>
-<p>通过如上的 Trace 分析，我们可以直观的感知到：实际代码改动量仅 <code>versus-fe/src/views/LeaderboardView.tsx</code> 第 416 行的 1 行静态文案替换，从<code>&lt;h2&gt;模型排行榜&lt;/h2&gt;</code> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> <code>&lt;h2&gt;模型榜单&lt;/h2&gt;</code>。</p>
+<p>通过如上的 Trace 分析，我们可以直观的感知到：实际代码改动量仅 <code>versus-fe/src/views/LeaderboardView.tsx</code> 第 416 行的 1 行静态文案替换，从<code>&lt;h2&gt;模型排行榜&lt;/h2&gt;</code> $\rightarrow$ <code>&lt;h2&gt;模型榜单&lt;/h2&gt;</code>。</p>
 <p>然而，就是这 1 行文字修改，整个 7-Agent 流水线足足跑了 69 分 48 秒，期间触发了 319 次 LLM 请求、220 次工具调用，账单消耗 $12.75 USD！</p>
 <p>为什么改 4 个中文字要花 70 分钟？时间到底是被哪个 Subagent、哪条命令吃掉的？带着这个问题，我们让 Agent 来继续分析，并给出优化方案：</p>
 <blockquote>
@@ -451,14 +451,14 @@
 <p>真正修改业务代码的操作发生在 阶段 5（seq=5）的 t+60.5s：[3] frontend-engineer 调用 Edit 工具将 <code>LeaderboardView.tsx:416</code> 的 模型排行榜 改为 模型榜单，这个工具调用本身只花了 10 毫秒！</p>
 <figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">seq=5, 203.64s: [3] frontend-engineer 修改 1 行代码并执行代码审查</span><br><span class="line"></span><br><span class="line">1. Main Agent (t+0s ~ t+44.3s): 派生 [3] frontend-engineer (agent_id = a85738feac3d908e1)。</span><br><span class="line">2. [3] frontend-engineer (t+35.9s ~ t+203.6s, 耗时 167.7s):</span><br><span class="line">    - t+44.2s ~ t+50.1s: 并行 Read 读取 PRD.md、codebase-survey.md、api-summary.md、versus-fe/CLAUDE.md 和 LeaderboardView.tsx:400-435。</span><br><span class="line">    - t+60.5s: Edit 将 LeaderboardView.tsx:416 的 模型排行榜 改为 模型榜单（全任务唯一业务代码修改，仅耗时 10ms）。</span><br><span class="line">    - t+78.5s ~ t+130.6s: 因新 worktree 下无 node_modules，执行 npm ci (4.08s) → npx tsc --noEmit (9.77s) → npm run build (8.82s)。</span><br><span class="line">    - t+146.4s ~ t+182.1s: 调用 Skill(code-review-pipeline), 读取审查清单并写出 frontend-review.md。</span><br></pre></td></tr></tbody></table></figure>
 <p>Gemini 给出了优化方案，仔细 review 这些方案后，我们发现，这些建议真的是切实可行的方案。</p>
-<h3 id="问题1：流水线缺乏-轻重分级">问题1：流水线缺乏“轻重分级</h3>
+<h3 id="问题1：流水线缺乏“轻重分级">问题1：流水线缺乏“轻重分级</h3>
 <p>明明 [1] requirement-designer 在 <code>codebase-survey.md</code> 中已经 100% 确认“本需求仅修改 <code>LeaderboardView.tsx:416</code> 一行文字，后端零改动”，但流水线依然机械地启动了：</p>
 <ul>
 <li>[2] go-api-implementer（花 173s 重新 grep 一遍后端代码，写文档证明后端没改）；</li>
 <li>[4] test-case-designer（花 530s 精读 Go 源码与错误码，为完全没改动的后端接口设计了 7 条 API 用例 + 6 条重交互 E2E 用例）；</li>
 <li>[5] integration-test-runner（花 364s 编译启动 Go 服务，并把 7 条 <code>curl</code> 拆成 7 次独立的 Bash 串行调用，每次 <code>curl</code> 执行仅 0.1s，但等 7 次 LLM + auto_mode 花了 85s）。</li>
 </ul>
-<h3 id="问题2：auto-mode-权限分类器吃掉-37-的-llm-请求">问题2：auto_mode 权限分类器吃掉 37% 的 LLM 请求</h3>
+<h3 id="问题2：auto-mode-权限分类器吃掉-37-的-LLM-请求">问题2：auto_mode 权限分类器吃掉 37% 的 LLM 请求</h3>
 <p>在 OTel 中按 query_source 属性对全部 319 次 <code>claude_code.llm_request</code> 进行分组聚合，结果令人大跌眼镜：</p>
 <div class="otel-table otel-table-wide" role="region" aria-label="LLM 请求分类（可横向滚动）" tabindex="0">
 <table>
@@ -516,7 +516,7 @@
     bar [15, 3, 10, 10, 6, 19, 55]</pre>
 <p>接近四成（118 次）的 LLM 请求根本不是在写代码或跑测试，而是 Claude Code 在执行 Bash 命令前调用 auto_mode 分类器判断“这条命令安不安全”！ 平均每次 auto_mode 审查都要额外阻塞 5.89 秒，累计白白烧掉了 11.6 分钟、超过 530 万缓存 Token。</p>
 <p>为什么配了 <code>.claude/settings.json</code>，还会触发 118 次 auto_mode？</p>
-<h4 id="复合命令的-木桶效应">复合命令的“木桶效应”</h4>
+<h4 id="复合命令的“木桶效应”">复合命令的“木桶效应”</h4>
 <p>Claude Code 在校验一条 Bash 命令时，会先将 Shell 命令解析为 AST 语法树，按 <code>&amp;&amp;</code>、<code>||</code>、<code>;</code>、<code>|</code> 拆分为多个子命令。必须每一个子命令都命中 <code>permissions.allow</code>，整条命令才会静态放行，只要有 1 个辅助子命令不在白名单中，整条命令就会回退给 auto_mode 分类器。</p>
 <p>从 Trace 中可以看到 Agent 实际跑的命令：</p>
 <div class="otel-table" role="region" aria-label="权限白名单对照（可横向滚动）" tabindex="0">
@@ -552,7 +552,7 @@
 </tbody>
 </table>
 </div>
-<h4 id="同义不同名-与通配符语法错位">“同义不同名”与通配符语法错位</h4>
+<h4 id="“同义不同名”与通配符语法错位">“同义不同名”与通配符语法错位</h4>
 <p>配了 <code>Bash(rg:*)</code>，但 Agent 全程在用 <code>grep</code>（25+ 次）：<code>settings.json</code> 只放行了 <code>rg</code>，而 7 个 Subagent 的内置习惯是调 <code>grep -rn</code>，导致 25+ 次代码搜索全部走 auto_mode。</p>
 <p>配了 <code>Bash(*.sh *)</code>，但 Agent 调的是 <code>bash scripts/wt.sh ...</code> 或无参 <code>./scripts/sync-huashu-design.sh</code>：</p>
 <ul>
@@ -560,7 +560,7 @@
 <li><code>./scripts/sync-huashu-design.sh</code> 后面没有空格和参数，也不匹配 <code>*.sh *</code>（末尾带了 <code> *</code> 要求必须有参数）。</li>
 </ul>
 <p>高频命令漏配：<code>sed</code>（15+ 次）、<code>node</code>（12+ 次）、<code>cat</code>、<code>find</code>、<code>which</code>、<code>nc</code>、<code>mv</code> 均未在白名单中。</p>
-<h4 id="漏配-edit-write-与-enterworktree">漏配 <code>Edit(**)</code>、<code>Write(**)</code> 与 EnterWorktree</h4>
+<h4 id="漏配-Edit-、Write-与-EnterWorktree">漏配 <code>Edit(**)</code>、<code>Write(**)</code> 与 EnterWorktree</h4>
 <p>原配置只写了 <code>"Read(**)"</code>，没有写 <code>"Edit(**)"</code>、<code>"Write(**)"</code> 和 <code>"EnterWorktree"</code>。导致每次写 <code>PRD.md</code>、<code>api-test-cases.json</code>、<code>run-e2e.cjs</code> 都要走一次 auto_mode，而 EnterWorktree 更是直接弹窗阻塞了 132 秒。</p>
 <h3 id="问题3：e2e-test-executor-占用-50-的耗时">问题3：<code>e2e-test-executor</code> 占用 50% 的耗时</h3>
 <p>为什么一个验证页面标题从“模型排行榜”变成“模型榜单”的 E2E 测试，要跑 36 分钟、132 次 LLM 请求？提取 seq=8 的 Trajectory 后，我们发现 Agent 在这 36 分钟里连踩了 4 个坑：</p>
@@ -762,7 +762,7 @@
 <li>看工具调用 2（Span 4f3db3b1b29444b1）：这是一条由 <code>&amp;&amp;</code> 和 <code>|</code> 连接起来的 6 段式复合命令（3 个 <code>git</code> + 2 个 <code>echo</code> + 1 个 <code>head -60</code>）。在优化前，由于缺 <code>echo</code> 和 <code>head</code>，这条命令 100% 会触发 auto_mode 并阻塞 6~8 秒；优化后，Claude Code 静态拆解 6 个子命令全部命中 <code>permissions.allow</code>，权限校验仅耗时 25.91 毫秒！</li>
 <li>1、2、4 三次工具调用的权限检查耗时总和仅 39.85 毫秒（0.04 秒），直接省去了近 20 秒的 auto_mode 推理等待。</li>
 </ul>
-<h2 id="3-opentelemetry-与-session-文件">3. OpenTelemetry 与 Session 文件</h2>
+<h2 id="3-OpenTelemetry-与-Session-文件">3. OpenTelemetry 与 Session 文件</h2>
 <p>Claude Code 默认会在本地 <code>~/.claude/projects/&lt;project&gt;/&lt;session-id&gt;.jsonl</code> 下保存完整的会话 JSONL 文件。既然这些日志也是交给分析 Agent 自动去读，为什么不直接读原始 <code>.jsonl</code>，而要折腾一套 OpenTelemetry 呢？</p>
 <p>在同时对比了 <code>.jsonl</code> 和 OTel Trace 数据后，我发现对于 “分析 Agent 性能瓶颈与任务优化点” 而言，OTel 相比原始 <code>.jsonl</code> 有如下的优点：</p>
 <div class="otel-table" role="region" aria-label="Session 与 OpenTelemetry 对比（可横向滚动）" tabindex="0">
@@ -778,7 +778,7 @@
 <tr>
 <td style="text-align:left">工具调用耗时拆解</td>
 <td style="text-align:left">只有发出 <code>tool_use</code> 和收到 <code>tool_result</code> 的两个离散时间戳，分不清耗时是卡在命令执行、人工弹窗审批，还是权限分类器</td>
-<td style="text-align:left">原生拆分为三层父子 Span：<code>claude_code.tool</code> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> <code>blocked_on_user</code>（权限/人工阻塞）+ <code>llm_request [auto_mode]</code> + <code>tool.execution</code>（真正执行），毫秒级精准归因</td>
+<td style="text-align:left">原生拆分为三层父子 Span：<code>claude_code.tool</code> $\rightarrow$ <code>blocked_on_user</code>（权限/人工阻塞）+ <code>llm_request [auto_mode]</code> + <code>tool.execution</code>（真正执行），毫秒级精准归因</td>
 </tr>
 <tr>
 <td style="text-align:left">隐形旁路 LLM 调用</td>
@@ -808,13 +808,13 @@
 </tbody>
 </table>
 </div>
-<h2 id="4-otel-的-trace-机制">4. OTel 的 Trace 机制</h2>
+<h2 id="4-OTel-的-Trace-机制">4. OTel 的 Trace 机制</h2>
 <p>在把 7-Agent 任务导入 <code>otel-desktop-viewer</code> 后，我首先遇到了两个反直觉的现象：</p>
 <ol>
 <li>为什么一次 <code>/teamwork-preview</code> 任务没有生成 1 条大 Trace，而是裂变成了 10 条独立的 Trace？</li>
 <li>为什么同一个 <code>session.id</code> 下的 <code>interaction.sequence</code> 字段，有时候连续递增到 11，有时候又突然重置回 1？</li>
 </ol>
-<h3 id="为什么后台-subagent-会触发多条独立-trace？">为什么后台 Subagent 会触发多条独立 Trace？</h3>
+<h3 id="为什么后台-Subagent-会触发多条独立-Trace？">为什么后台 Subagent 会触发多条独立 Trace？</h3>
 <p>在 Claude Code 中，Root Span 的名字叫 <code>claude_code.interaction</code>，它的生命周期严格对应 “主 Agent 的单次交互轮次（Turn）”，而不是整个长程业务任务。</p>
 <p>当我们调用 <code>Agent</code> 工具启动一个子 Agent 时，有两种模式：</p>
 <ul>
@@ -936,8 +936,8 @@
 <div class="admonition attention"><p class="admonition-title">多 Trace 任务归并策略
 </p><p>在编写自动分析 Agent 时，切勿依赖 <code>interaction.sequence == 1</code> 切分任务，而应该按 <code>start_time</code> 排序后，通过识别 <code>user_prompt</code> 中的 <code>&lt;agent-message from="..."&gt; [Subagent hand-back]</code>、<code>&lt;task-notification&gt;</code> 以及主 Agent 处于等待审批状态后的人类确认输入（如 继续。）构建状态机，将多条 Trace 归并为一个完整的 <strong>Task Episode</strong>。</p>
 </div>
-<h2 id="5-数据驱动的-coding-agent-优化">5. 数据驱动的 Coding Agent 优化</h2>
-<p>通过引入 OpenTelemetry 将 Claude Agent 的执行过程白盒化，我们不再靠“感觉哪里慢”去盲目调优，而是建立了一套从 Span 耗时拆解 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> 异常拦截归因 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> 规则与编排重构的 Loop Engineering。</p>
+<h2 id="5-数据驱动的-Coding-Agent-优化">5. 数据驱动的 Coding Agent 优化</h2>
+<p>通过引入 OpenTelemetry 将 Claude Agent 的执行过程白盒化，我们不再靠“感觉哪里慢”去盲目调优，而是建立了一套从 Span 耗时拆解 $\rightarrow$ 异常拦截归因 $\rightarrow$ 规则与编排重构的 Loop Engineering。</p>
 <p>当 Coding Agent 走向复杂的多 Agent 协同工作流时，可观测性成为 Agent 工程化的分水岭。在 OpenTelemetry 的帮助下，我们不需要手动埋点就能够让 Agent 的每一秒耗时、每一个 Token、每一次工具调用都清晰可见，优化 Agent 也像优化分布式微服务那样直观、确定且充满乐趣。</p>
 </body></html> 
       <!-- reward -->
