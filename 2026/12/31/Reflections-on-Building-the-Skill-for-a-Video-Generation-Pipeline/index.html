@@ -105,11 +105,13 @@
 <meta property="og:description" content="2026 年的最后 2 周时间里，在开发视频生产管线 viral-video Skill 的过程中，我对如何构建一个好的 Skill 有了新的想法和认知。我切身的体会到：写 Skill 容易，设计 Skill 难，设计一个可持续进化的 Skill 更难。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://wangwei1237.github.io/2026/12/31/Reflections-on-Building-the-Skill-for-a-Video-Generation-Pipeline/1.png">
+<meta property="og:image" content="https://wangwei1237.github.io/2026/12/31/Reflections-on-Building-the-Skill-for-a-Video-Generation-Pipeline/20261125194505.png">
+<meta property="og:image" content="https://wangwei1237.github.io/2026/12/31/Reflections-on-Building-the-Skill-for-a-Video-Generation-Pipeline/20261218200357.png">
 <meta property="og:image" content="https://wangwei1237.github.io/2026/12/31/Reflections-on-Building-the-Skill-for-a-Video-Generation-Pipeline/20261231105323.png">
 <meta property="og:image" content="https://wangwei1237.github.io/2026/12/31/Reflections-on-Building-the-Skill-for-a-Video-Generation-Pipeline/20261231104147.png">
 <meta property="og:image" content="https://wangwei1237.github.io/2026/12/31/Reflections-on-Building-the-Skill-for-a-Video-Generation-Pipeline/20261231104519.png">
 <meta property="article:published_time" content="2026-12-31T12:08:19.000Z">
-<meta property="article:modified_time" content="2027-01-01T04:45:22.957Z">
+<meta property="article:modified_time" content="2027-01-01T14:35:32.187Z">
 <meta property="article:author" content="Wang Wei">
 <meta property="article:tag" content="Skill">
 <meta property="article:tag" content="Agent">
@@ -212,7 +214,7 @@
         <span class="post-meta-item-icon">
             <i class="ri-quill-pen-line"></i>
             <span class="post-meta-item-text"> 字数统计:</span>
-            <span class="post-count">4k</span>
+            <span class="post-count">5k</span>
         </span>
     </span>
 
@@ -221,7 +223,7 @@
         <span class="post-meta-item-icon">
             <i class="ri-book-open-line"></i>
             <span class="post-meta-item-text"> 阅读时长≈</span>
-            <span class="post-count">16 分钟</span>
+            <span class="post-count">20 分钟</span>
         </span>
     </span>
 </div>
@@ -382,6 +384,78 @@
     style Agent fill:#f3efff,stroke:#9578d3
     style Skill fill:#fff4de,stroke:#d99a38
     style Python fill:#e9f5ff,stroke:#5288ce</pre>
+<h2 id="skill-也需要结构化测试">Skill 也需要结构化测试</h2>
+<p>自从 2025 年 10 月，Anthropic 提出 Skill 的概念至今，我们依然没有想明白 Skill 究竟要如何测试？大多数 Skill 的评测集中在：用户意图、是否调起、工具调用、最终结果等效果方面。</p>
+<p>但是，如前所述，Skill 也如软件工程一样，也需要遵循一定的架构，如何在 Skill 的快速迭代中，保持 Skill 所依赖的架构不漂移呢？</p>
+<p>Lauren Tan（@poteto）在 AIE 的分享 <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=O_zcc6Xl12g"><em>All Code Is Slop (Except Mine)</em></a> 中分享了 pstack 中的五层 Verify 质量体系，Addy Osmani（@addyosmani）在 <a target="_blank" rel="noopener" href="https://x.com/addyosmani/status/2133821323004760171"><em>Testing for coding agents</em></a> 也提到了 Coding Agent 的五层 Verify 体系。</p>
+<div class="ayer-horizontal">
+<div class="ayer-horizontal-column"><p><img src="/2026/12/31/Reflections-on-Building-the-Skill-for-a-Video-Generation-Pipeline/20261125194505.png" alt=""></p>
+</div>
+<div class="ayer-horizontal-column"><p><img src="/2026/12/31/Reflections-on-Building-the-Skill-for-a-Video-Generation-Pipeline/20261218200357.png" alt=""></p>
+</div>
+</div>
+<p>如果每次 Skill 的升级都需要 <code>prose</code> 测试，都需要端到端效果测试，那 Skill 的测试成本无疑将是昂贵的。实际上，我们可以借助 Agent 的能力，把很多场景下的 Skill 测试范畴转变成 AST 测试，从而降低 Skill 测试的成本。</p>
+<p>在上一节中提到的架构约束的问题，我们利用 Agent 生成了配套的 <em>架构守护与运行时回归测试</em> 的 python 测试脚本：<a target="_blank" rel="noopener" href="https://github.com/wangwei1237/viral-video/blob/main/tests/architecture.py">tests/architecture.py</a>，该脚本通过 <code>check_static_architecture()</code> 的 AST 静态分析与文件扫描强制校验架构铁律：五层单向树边界与无环检测、禁止同层兄弟模块互调、零第三方 pip 依赖、资产完整与历史残留清零、……</p>
+<figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">check_static_architecture</span>() -&gt; <span class="literal">None</span>:</span><br><span class="line">    <span class="keyword">assert</span> <span class="string">"(references/architecture.md)"</span> <span class="keyword">in</span> (V / <span class="string">"SKILL.md"</span>).read_text()</span><br><span class="line">    <span class="keyword">assert</span> (V / <span class="string">"references/architecture.md"</span>).is_file()</span><br><span class="line">    <span class="comment"># 1. Single public CLI entry under scripts/, zero legacy directories or duplicate configs</span></span><br><span class="line">    scripts = <span class="built_in">sorted</span>(p.name <span class="keyword">for</span> p <span class="keyword">in</span> (V / <span class="string">"scripts"</span>).iterdir() <span class="keyword">if</span> <span class="keyword">not</span> p.name.startswith(<span class="string">"."</span>))</span><br><span class="line">    <span class="keyword">assert</span> scripts == [<span class="string">"viral"</span>], <span class="string">f"Expected only scripts/viral, found <span class="subst">{scripts}</span>"</span></span><br><span class="line">    <span class="keyword">for</span> forbidden <span class="keyword">in</span> (</span><br><span class="line">        V / <span class="string">"lib"</span>,</span><br><span class="line">        V / <span class="string">"scripts/spark"</span>,</span><br><span class="line">        V / <span class="string">"viral_video/migrations"</span>,</span><br><span class="line">        V / <span class="string">"references/studio"</span>,</span><br><span class="line">        V / <span class="string">"references/y2k-voice-adapter.md"</span>,</span><br><span class="line">        V / <span class="string">"config/workflows.json"</span>,</span><br><span class="line">    ):</span><br><span class="line">        <span class="keyword">assert</span> <span class="keyword">not</span> forbidden.exists(), <span class="string">f"Legacy/duplicate path must not exist: <span class="subst">{forbidden.relative_to(V)}</span>"</span></span><br></pre></td></tr></tbody></table></figure>
+<p>实际上，不仅是代码，很多 Skill 本身也是 Agent 来完成。在 <code>viral-video</code> 的 tests 目录下，除了 <code>architecture.py</code> 外，还有 6 个其他的结构化测试脚本作为补充，一起避免 Skill 在快速迭代过程中发生架构漂移。</p>
+<pre class="mermaid">flowchart TD
+    subgraph TESTS["涉及 Skill 中 *.md 的结构化测试脚本"]
+        F_ARCH["architecture.py (主力)"]
+        F_QUAL["quality.py (文档内链)"]
+        F_NAT["native.py (打包一致)"]
+        F_UNIQ["independence / chain / narration.py"]
+        F_UPG["upgrade.sh (升级同步)"]
+    end
+
+    subgraph CHECKS["针对 Skill *.md 的结构化检测项"]
+        C1["SKILL.md 必须链接 references/architecture.md"]
+        C2["文档清单齐全 (6 模式 / Y2K 风格 / 5 工艺 / 10 摄影)"]
+        C3["全量 .md 扫雷 (禁止 spark-video 与旧脚本/门禁残留)"]
+        C4["NOTICE.md 版权合规 (含 marked MIT · 零 spark-video)"]
+        C5["6 份 MODE.md 正文必含 AUDIO.md 与 CAMERA.md 引用"]
+        C6["发布 ZIP 含 SKILL.md 与 NOTICE.md 且与源码逐字节一致"]
+        C7["Skill 目录内仅允许 1 个 SKILL.md 唯一入口"]
+        C8["upgrade 后客户端目录下的 SKILL.md 准确同步更新"]
+    end
+
+    F_ARCH --&gt; C1
+    F_ARCH --&gt; C2
+    F_ARCH --&gt; C3
+    F_ARCH --&gt; C4
+    F_QUAL --&gt; C5
+    F_NAT --&gt; C6
+    F_UNIQ --&gt; C7
+    F_UPG --&gt; C8
+
+    classDef mainTest fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px,color:#1e3a8a
+    classDef subTest fill:#eff6ff,stroke:#3b82f6,stroke-width:1.5px,color:#1e3a8a
+    classDef ruleNode fill:#fff7ed,stroke:#ea580c,stroke-width:1.5px,color:#9a3412
+
+    class F_ARCH mainTest
+    class F_QUAL,F_NAT,F_UNIQ,F_UPG subTest
+    class C1,C2,C3,C4,C5,C6,C7,C8 ruleNode</pre>
+<p>仅靠 AI 评测 Skill 既慢又贵，无法支撑高频回归。而结构化测试则是纯离线、零 API 费用、几秒就能执行完毕，能直接卡在每次提交与发版前快速运行。</p>
+<table>
+<thead>
+<tr>
+<th>测试类型</th>
+<th>测什么</th>
+<th>特点与定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>结构化确定性测试</td>
+<td>硬边界：五层架构依赖、无环、零外部依赖、门禁防造假、路由优先级、状态机与返工预算、打包产物可执行性</td>
+<td>秒级、零成本、100% 确定；发版必过红线</td>
+</tr>
+<tr>
+<td>LLM</td>
+<td>软质量：<code>SKILL.md</code> 指令是否清晰无歧义、Agent 能否正确理解意图并选对模式/工具、生成内容的创意与审美质量</td>
+<td>有波动、耗时耗费；用于发现提示词歧义和体验缺陷</td>
+</tr>
+</tbody>
+</table>
 <h2 id="更快的重构">更快的重构</h2>
 <p>2026 年 12 月 17 日，硅谷投资人埃拉德・吉尔（Elad Gil）发了一篇爆文——<a target="_blank" rel="noopener" href="https://x.com/eladgil/status/2133665154470683001"><em>AI 10X acceleration in 2027</em></a>。文中提到：AI 能力及其现实影响力正在快速复利增长，2027 年将会出现一次巨大的阶跃式提升，而大多数个人与企业届时会跟不上这一节奏。文中同时还提到：在 AI 时代，我们要更快速的放弃，更快速的放弃浪费了大量精力但依然没有进展的事情，更快速的放弃不合理的架构、……</p>
 <blockquote>
