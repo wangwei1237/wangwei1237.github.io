@@ -109,7 +109,7 @@
 <meta property="og:image" content="https://wangwei1237.github.io/2021/04/27/object-detection-based-on-dnn-detect-in-FFmpeg/3.jpg">
 <meta property="og:image" content="https://wangwei1237.github.io/2021/04/27/object-detection-based-on-dnn-detect-in-FFmpeg/4.jpg">
 <meta property="article:published_time" content="2021-04-27T16:21:49.000Z">
-<meta property="article:modified_time" content="2026-12-31T15:28:51.073Z">
+<meta property="article:modified_time" content="2027-01-01T04:45:23.304Z">
 <meta property="article:author" content="Wang Wei">
 <meta property="article:tag" content="FFmpeg">
 <meta property="article:tag" content="目标检测">
@@ -172,8 +172,14 @@
     
       
     <main class="content on">
-      <section class="outer">
-  <article
+      
+<div class="post-reading-progress" aria-hidden="true">
+  <div class="post-reading-progress-bar" id="post-reading-progress-bar"></div>
+</div>
+
+<section class="outer post-layout post-layout--has-toc">
+  <div class="post-layout-main">
+    <article
   id="post-object-detection-based-on-dnn-detect-in-FFmpeg"
   class="article article-type-post"
   itemscope
@@ -221,12 +227,6 @@
  
     </div>
       
-    <div class="tocbot"></div>
-
-
-
-
-  
     <div class="article-entry" itemprop="articleBody">
        
   <html><head></head><body><p><img src="/2021/04/27/object-detection-based-on-dnn-detect-in-FFmpeg/1.png" alt=""></p>
@@ -247,7 +247,7 @@
 <figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">cd workspace</span><br><span class="line">wget https://storage.googleapis.com/tensorflow/libtensorflow/libtensorflow-cpu-darwin-x86_64-2.4.1.tar.gz --no-check-certificate</span><br><span class="line">tar xzvf libtensorflow-cpu-darwin-x86_64-2.4.1.tar.gz</span><br></pre></td></tr></tbody></table></figure>
 <h4 id="安装openvino-toolkit">安装openvino_toolkit</h4>
 <p>进入<a target="_blank" rel="noopener" href="https://software.intel.com/content/www/us/en/develop/tools/openvino-toolkit/download.html">openvino_toolkit的下载页面</a>，根据提示选择对应的版本下载并安装即可。MacOS的openvino_toolkit安装比较简单，下载对应的dmg文件之后，一路点击默认，然后安装就可以。默认会将相关的库文件安装在<code>/opt/intel/openvino_2021</code>目录。</p>
-<h4 id="重新编译FFmpeg">重新编译FFmpeg</h4>
+<h4 id="重新编译ffmpeg">重新编译FFmpeg</h4>
 <ul>
 <li>
 <p>拉取FFmpeg的master分支代码。</p>
@@ -402,13 +402,64 @@
  
 </article>
 
+  </div>
+  
+  <aside class="post-layout-toc" aria-label="文章目录">
+    <div class="post-toc-card">
+      <div class="post-toc-header">
+        <span class="post-toc-title">目录</span>
+        <span class="post-toc-progress" id="post-toc-progress">0%</span>
+      </div>
+      
+    <div class="tocbot"></div>
+
+
+
+
+
+    </div>
+  </aside>
+  
 </section>
+
+<script>
+(function () {
+  var scroller = document.querySelector('main.content');
+  var bar = document.getElementById('post-reading-progress-bar');
+  var pctEl = document.getElementById('post-toc-progress');
+  var entry = document.querySelector('.post-layout-main .article-inner');
+  if (!scroller || (!bar && !pctEl)) return;
+
+  var ticking = false;
+  function updateProgress() {
+    ticking = false;
+    var scrollTop = scroller.scrollTop;
+    var maxScroll = entry
+      ? Math.max(1, entry.offsetTop + entry.offsetHeight - scroller.clientHeight)
+      : Math.max(1, scroller.scrollHeight - scroller.clientHeight);
+    var ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
+    var pct = Math.round(ratio * 100);
+    if (bar) bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+    if (pctEl) pctEl.textContent = pct + '%';
+  }
+
+  scroller.addEventListener('scroll', function () {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateProgress);
+    }
+  }, { passive: true });
+  window.addEventListener('resize', updateProgress, { passive: true });
+  updateProgress();
+})();
+</script>
+
       <footer class="footer">
   <div class="outer">
     <ul>
       <li>
         Copyrights &copy;
-        2020-2026
+        2020-2027
         <i class="ri-heart-fill heart_icon"></i> Wang Wei
       </li>
     </ul>
@@ -465,7 +516,7 @@
 <nav class="navbar">
   
   <div class="logo">
-    <a href="/"><img src="/images/ayer-side.svg" alt="17哥"></a>
+    <a href="/"><img src="/images/avatar-17.png" alt="17哥"></a>
   </div>
   
   <ul class="nav nav-main">

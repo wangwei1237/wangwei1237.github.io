@@ -111,7 +111,7 @@
 <meta property="og:image" content="https://wangwei1237.github.io/2021/05/01/how-to-improve-the-work-efficiency/4.jpeg">
 <meta property="og:image" content="https://wangwei1237.github.io/2021/05/01/how-to-improve-the-work-efficiency/5.jpeg">
 <meta property="article:published_time" content="2021-05-01T10:31:13.000Z">
-<meta property="article:modified_time" content="2026-12-31T15:28:51.002Z">
+<meta property="article:modified_time" content="2027-01-01T04:45:23.246Z">
 <meta property="article:author" content="Wang Wei">
 <meta property="article:tag" content="方法论">
 <meta property="article:tag" content="大历史理论">
@@ -173,8 +173,14 @@
     
       
     <main class="content on">
-      <section class="outer">
-  <article
+      
+<div class="post-reading-progress" aria-hidden="true">
+  <div class="post-reading-progress-bar" id="post-reading-progress-bar"></div>
+</div>
+
+<section class="outer post-layout post-layout--has-toc">
+  <div class="post-layout-main">
+    <article
   id="post-how-to-improve-the-work-efficiency"
   class="article article-type-post"
   itemscope
@@ -222,12 +228,6 @@
  
     </div>
       
-    <div class="tocbot"></div>
-
-
-
-
-  
     <div class="article-entry" itemprop="articleBody">
        
   <html><head></head><body><p><img src="/2021/05/01/how-to-improve-the-work-efficiency/0.jpeg" alt=""></p>
@@ -237,7 +237,7 @@
 <p>前几天，在一次会议上，有同学问我：<em>如何才能提升工作效率？</em> 和以往的答疑环节不同，我这次没有给出明确的、马上可行的方法，相反，我仅仅是给出了自己对“<em>如何提升工作效率</em>”的思考。</p>
 <p>鉴于时间的关系，当时没有展开来讲，对当时的内容进行了梳理、丰富和扩展，就形成了这篇文章。</p>
 <span id="more"></span>
-<h2 id="日光之下，并无新事">日光之下，并无新事</h2>
+<h2 id="日光之下-并无新事">日光之下，并无新事</h2>
 <blockquote>
 <p>已有的事，后必再有；已行的事，后必再行。日光之下，并无新事。</p>
 <div align="right">《圣经·传道书》1:9</div>
@@ -492,13 +492,64 @@
  
 </article>
 
+  </div>
+  
+  <aside class="post-layout-toc" aria-label="文章目录">
+    <div class="post-toc-card">
+      <div class="post-toc-header">
+        <span class="post-toc-title">目录</span>
+        <span class="post-toc-progress" id="post-toc-progress">0%</span>
+      </div>
+      
+    <div class="tocbot"></div>
+
+
+
+
+
+    </div>
+  </aside>
+  
 </section>
+
+<script>
+(function () {
+  var scroller = document.querySelector('main.content');
+  var bar = document.getElementById('post-reading-progress-bar');
+  var pctEl = document.getElementById('post-toc-progress');
+  var entry = document.querySelector('.post-layout-main .article-inner');
+  if (!scroller || (!bar && !pctEl)) return;
+
+  var ticking = false;
+  function updateProgress() {
+    ticking = false;
+    var scrollTop = scroller.scrollTop;
+    var maxScroll = entry
+      ? Math.max(1, entry.offsetTop + entry.offsetHeight - scroller.clientHeight)
+      : Math.max(1, scroller.scrollHeight - scroller.clientHeight);
+    var ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
+    var pct = Math.round(ratio * 100);
+    if (bar) bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+    if (pctEl) pctEl.textContent = pct + '%';
+  }
+
+  scroller.addEventListener('scroll', function () {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateProgress);
+    }
+  }, { passive: true });
+  window.addEventListener('resize', updateProgress, { passive: true });
+  updateProgress();
+})();
+</script>
+
       <footer class="footer">
   <div class="outer">
     <ul>
       <li>
         Copyrights &copy;
-        2020-2026
+        2020-2027
         <i class="ri-heart-fill heart_icon"></i> Wang Wei
       </li>
     </ul>
@@ -555,7 +606,7 @@
 <nav class="navbar">
   
   <div class="logo">
-    <a href="/"><img src="/images/ayer-side.svg" alt="17哥"></a>
+    <a href="/"><img src="/images/avatar-17.png" alt="17哥"></a>
   </div>
   
   <ul class="nav nav-main">

@@ -109,7 +109,7 @@
 <meta property="og:image" content="https://wangwei1237.github.io/2020/08/07/cannot-terminate-the-subprocess-run-child-process-caused-by-kill-9/sigterm.jpg">
 <meta property="og:image" content="https://wangwei1237.github.io/2020/08/07/cannot-terminate-the-subprocess-run-child-process-caused-by-kill-9/popen.jpg">
 <meta property="article:published_time" content="2020-08-07T12:06:29.000Z">
-<meta property="article:modified_time" content="2026-12-31T15:28:50.919Z">
+<meta property="article:modified_time" content="2027-01-01T04:45:23.179Z">
 <meta property="article:author" content="Wang Wei">
 <meta property="article:tag" content="subprocess">
 <meta property="article:tag" content="kill命令">
@@ -172,8 +172,14 @@
     
       
     <main class="content on">
-      <section class="outer">
-  <article
+      
+<div class="post-reading-progress" aria-hidden="true">
+  <div class="post-reading-progress-bar" id="post-reading-progress-bar"></div>
+</div>
+
+<section class="outer post-layout post-layout--has-toc">
+  <div class="post-layout-main">
+    <article
   id="post-cannot-terminate-the-subprocess-run-child-process-caused-by-kill-9"
   class="article article-type-post"
   itemscope
@@ -228,12 +234,6 @@
  
     </div>
       
-    <div class="tocbot"></div>
-
-
-
-
-  
     <div class="article-entry" itemprop="articleBody">
        
   <html><head></head><body><h2 id="背景">背景</h2>
@@ -265,7 +265,7 @@
 <p>可见，对于<code>SIGINT</code>信号而言，<code>subprocess.run()</code>函数会调用<code>Popen.kill()</code>来结束子进程。</p>
 <p>因此，对于多进程而言，当父进结束之前，需要通过某种机制来通知其子进程，进而让子进程知晓父进程的退出信息，并作出合理的后续行为。否则，就会出现本文中出现的孤儿进程的现象。</p>
 <p>因此，对于其他的信号，<code>subprocess</code>模块本身就无法处理了。</p>
-<h2 id="捕获SIGTERM信号">捕获SIGTERM信号</h2>
+<h2 id="捕获sigterm信号">捕获SIGTERM信号</h2>
 <p>如果要捕获<code>SIGTERM</code>信号，使得<code>kill -15</code>结束python任务的时候，同时也能结束子进程，那么就要耍点小聪明了，例如：在<code>python</code>中捕获其他信号，并将其转成<code>SIGINT</code>信号，具体可以参见<a target="_blank" rel="noopener" href="https://gitee.com/wangwei1237/wangwei1237/blob/master/2020/08/07/cannot-terminate-the-subprocess-run-child-process-caused-by-kill-9/timeout_1.py">timeout_1.py</a>。具体执行效果如下所示：</p>
 <p><img src="/2020/08/07/cannot-terminate-the-subprocess-run-child-process-caused-by-kill-9/popen.jpg" alt=""></p>
 <p>此处，我用了一个偷懒的方法，也就是把<code>SIGTERM</code>信号捕获之后转成<code>SIGINT</code>信号，具体的代码如下：</p>
@@ -387,13 +387,64 @@
  
 </article>
 
+  </div>
+  
+  <aside class="post-layout-toc" aria-label="文章目录">
+    <div class="post-toc-card">
+      <div class="post-toc-header">
+        <span class="post-toc-title">目录</span>
+        <span class="post-toc-progress" id="post-toc-progress">0%</span>
+      </div>
+      
+    <div class="tocbot"></div>
+
+
+
+
+
+    </div>
+  </aside>
+  
 </section>
+
+<script>
+(function () {
+  var scroller = document.querySelector('main.content');
+  var bar = document.getElementById('post-reading-progress-bar');
+  var pctEl = document.getElementById('post-toc-progress');
+  var entry = document.querySelector('.post-layout-main .article-inner');
+  if (!scroller || (!bar && !pctEl)) return;
+
+  var ticking = false;
+  function updateProgress() {
+    ticking = false;
+    var scrollTop = scroller.scrollTop;
+    var maxScroll = entry
+      ? Math.max(1, entry.offsetTop + entry.offsetHeight - scroller.clientHeight)
+      : Math.max(1, scroller.scrollHeight - scroller.clientHeight);
+    var ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
+    var pct = Math.round(ratio * 100);
+    if (bar) bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+    if (pctEl) pctEl.textContent = pct + '%';
+  }
+
+  scroller.addEventListener('scroll', function () {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateProgress);
+    }
+  }, { passive: true });
+  window.addEventListener('resize', updateProgress, { passive: true });
+  updateProgress();
+})();
+</script>
+
       <footer class="footer">
   <div class="outer">
     <ul>
       <li>
         Copyrights &copy;
-        2020-2026
+        2020-2027
         <i class="ri-heart-fill heart_icon"></i> Wang Wei
       </li>
     </ul>
@@ -450,7 +501,7 @@
 <nav class="navbar">
   
   <div class="logo">
-    <a href="/"><img src="/images/ayer-side.svg" alt="17哥"></a>
+    <a href="/"><img src="/images/avatar-17.png" alt="17哥"></a>
   </div>
   
   <ul class="nav nav-main">

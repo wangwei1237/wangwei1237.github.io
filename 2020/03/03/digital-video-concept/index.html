@@ -106,7 +106,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://wangwei1237.github.io/digital-video-concept/images/cover_0.jpg">
 <meta property="article:published_time" content="2020-03-03T10:20:19.000Z">
-<meta property="article:modified_time" content="2026-12-31T15:28:50.956Z">
+<meta property="article:modified_time" content="2027-01-01T04:45:23.208Z">
 <meta property="article:author" content="Wang Wei">
 <meta property="article:tag" content="数字视频">
 <meta property="article:tag" content="荐书">
@@ -170,8 +170,14 @@
     
       
     <main class="content on">
-      <section class="outer">
-  <article
+      
+<div class="post-reading-progress" aria-hidden="true">
+  <div class="post-reading-progress-bar" id="post-reading-progress-bar"></div>
+</div>
+
+<section class="outer post-layout post-layout--no-toc">
+  <div class="post-layout-main">
+    <article
   id="post-digital-video-concept"
   class="article article-type-post"
   itemscope
@@ -219,10 +225,6 @@
  
     </div>
       
-
-
-
-  
     <div class="article-entry" itemprop="articleBody">
        
   <html><head></head><body><p>在学习和研究视频技术的过程中，联合几个同事一起翻译了<a target="_blank" rel="noopener" href="https://link.springer.com/book/10.1007/978-1-4302-6713-3">Digital Video Concepts, Methods, and Metrics: Quality, Compression, Performance, and Power Trade-off Analysis</a>，形成了<a href="/digital-video-concept"><strong>数字视频概念，方法和测量指标：质量，压缩，性能和电量等的权衡分析（中文版）</strong></a>。该翻译版本仅供学习交流之用。希望对想学习和了解数字视频相关技术的同学，有所帮助。</p>
@@ -349,13 +351,48 @@
  
 </article>
 
+  </div>
+  
 </section>
+
+<script>
+(function () {
+  var scroller = document.querySelector('main.content');
+  var bar = document.getElementById('post-reading-progress-bar');
+  var pctEl = document.getElementById('post-toc-progress');
+  var entry = document.querySelector('.post-layout-main .article-inner');
+  if (!scroller || (!bar && !pctEl)) return;
+
+  var ticking = false;
+  function updateProgress() {
+    ticking = false;
+    var scrollTop = scroller.scrollTop;
+    var maxScroll = entry
+      ? Math.max(1, entry.offsetTop + entry.offsetHeight - scroller.clientHeight)
+      : Math.max(1, scroller.scrollHeight - scroller.clientHeight);
+    var ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
+    var pct = Math.round(ratio * 100);
+    if (bar) bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+    if (pctEl) pctEl.textContent = pct + '%';
+  }
+
+  scroller.addEventListener('scroll', function () {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateProgress);
+    }
+  }, { passive: true });
+  window.addEventListener('resize', updateProgress, { passive: true });
+  updateProgress();
+})();
+</script>
+
       <footer class="footer">
   <div class="outer">
     <ul>
       <li>
         Copyrights &copy;
-        2020-2026
+        2020-2027
         <i class="ri-heart-fill heart_icon"></i> Wang Wei
       </li>
     </ul>
@@ -412,7 +449,7 @@
 <nav class="navbar">
   
   <div class="logo">
-    <a href="/"><img src="/images/ayer-side.svg" alt="17哥"></a>
+    <a href="/"><img src="/images/avatar-17.png" alt="17哥"></a>
   </div>
   
   <ul class="nav nav-main">
