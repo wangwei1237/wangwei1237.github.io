@@ -589,7 +589,157 @@
       return mermaidLoading;
     }
 
-    function fallbackToMermaid(container, source, diagram) {
+    // pele@1.8.0 与 mermaid@11.13.0 的 sankey 词法器均仅支持 ASCII (0x20-0x7E)，
+    // 对含非 ASCII（如中文）节点名的 sankey 图做透明占位映射，渲染后再还原 SVG 文本
+    function encodeSankeyNonAscii(source) {
+      var fmMatch = source.match(/^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*\r?\n/);
+      var prefix = fmMatch ? fmMatch[0] : "";
+      var body = source.slice(prefix.length);
+      var headerMatch = body.match(/^(\s*sankey(?:-beta)?\b[^\r\n]*)/i);
+      if (!headerMatch) return { source: source, tokenMap: null };
+
+      var rest = body.slice(headerMatch[0].length);
+      if (!/[^\x00-\x7F]/.test(rest)) return { source: source, tokenMap: null };
+
+      var nameToToken = new Map();
+      var tokenMap = new Map();
+      var counter = 0;
+
+      function getToken(label) {
+        if (!/[^\x20-\x7E]/.test(label)) return label;
+        if (nameToToken.has(label)) return nameToToken.get(label);
+        // 按视觉宽度估算等宽 ASCII 占位符，确保 pele 布局时预留足够边距
+        var units = 0;
+        for (var i = 0; i < label.length; i++) {
+          units += label.charCodeAt(i) > 127 ? 1 : 0.55;
+        }
+        var head = "SK" + counter + "Q";
+        counter++;
+        var padCount = Math.max(0, Math.ceil(units - head.length * 0.65 - 0.65));
+        var token = head + "M".repeat(padCount) + "E";
+        nameToToken.set(label, token);
+        tokenMap.set(token, label);
+        return token;
+      }
+
+      function parseCsvLine(line) {
+        var fields = [];
+        var i = 0;
+        var len = line.length;
+        while (i <= len) {
+          if (i < len && line[i] === '"') {
+            i++;
+            var val = "";
+            while (i < len) {
+              if (line[i] === '"') {
+                if (i + 1 < len && line[i + 1] === '"') {
+                  val += '"';
+                  i += 2;
+                } else {
+                  i++;
+                  break;
+                }
+              } else {
+                val += line[i++];
+              }
+            }
+            fields.push(val);
+            while (i < len && line[i] !== ",") i++;
+            if (i < len && line[i] === ",") i++;
+            else break;
+          } else {
+            var start = i;
+            while (i < len && line[i] !== ",") i++;
+            fields.push(line.slice(start, i));
+            if (i < len && line[i] === ",") i++;
+            else break;
+          }
+        }
+        return fields;
+      }
+
+      function formatCsvField(val) {
+        if (/[",\r\n]/.test(val)) {
+          return '"' + val.replace(/"/g, '""') + '"';
+        }
+        return val;
+      }
+
+      var lines = rest.split(/\r?\n/);
+      var encodedLines = lines.map(function (line) {
+        if (!line.trim() || /^\s*%%/.test(line)) return line;
+        var fields = parseCsvLine(line);
+        if (fields.length < 3) return line;
+        var src = getToken(fields[0].trim());
+        var dst = getToken(fields[1].trim());
+        var val = fields[2].trim();
+        return formatCsvField(src) + "," + formatCsvField(dst) + "," + val;
+      });
+
+      if (tokenMap.size === 0) return { source: source, tokenMap: null };
+      return {
+        source: prefix + headerMatch[0] + encodedLines.join("\n"),
+        tokenMap: tokenMap
+      };
+    }
+
+    var SANKEY_TOKEN_RE = /SK\d+QM*E/g;
+
+    function restoreSankeySvg(root, tokenMap) {
+      if (!tokenMap || tokenMap.size === 0 || !root) return;
+      var svg = root.querySelector ? root.querySelector("svg") : null;
+      if (!svg) return;
+
+      var replaceText = function (str) {
+        return str.replace(SANKEY_TOKEN_RE, function (m) {
+          return tokenMap.has(m) ? tokenMap.get(m) : m;
+        });
+      };
+
+      var walker = document.createTreeWalker(svg, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (node.nodeValue && node.nodeValue.indexOf("SK") !== -1) {
+          node.nodeValue = replaceText(node.nodeValue);
+        }
+      }
+
+      svg.querySelectorAll("[data-id]").forEach(function (el) {
+        var id = el.getAttribute("data-id");
+        if (id && id.indexOf("SK") !== -1) {
+          el.setAttribute("data-id", replaceText(id));
+        }
+      });
+
+      // 还原中文后按实际 getBBox 微调 viewBox，防止边缘标签被裁切
+      try {
+        var vb = svg.getAttribute("viewBox");
+        if (vb) {
+          var parts = vb.trim().split(/[\s,]+/).map(Number);
+          if (parts.length === 4 && parts.every(Number.isFinite)) {
+            var bbox = svg.getBBox();
+            var pad = 8;
+            var minX = Math.min(parts[0], Math.floor(bbox.x - pad));
+            var minY = Math.min(parts[1], Math.floor(bbox.y - pad));
+            var maxX = Math.max(parts[0] + parts[2], Math.ceil(bbox.x + bbox.width + pad));
+            var maxY = Math.max(parts[1] + parts[3], Math.ceil(bbox.y + bbox.height + pad));
+            var newW = maxX - minX;
+            var newH = maxY - minY;
+            if (minX !== parts[0] || minY !== parts[1] || newW !== parts[2] || newH !== parts[3]) {
+              svg.setAttribute("viewBox", minX + " " + minY + " " + newW + " " + newH);
+              if (svg.hasAttribute("width") && !/%$/.test(svg.getAttribute("width"))) {
+                svg.setAttribute("width", String(newW));
+              }
+              if (svg.hasAttribute("height") && !/%$/.test(svg.getAttribute("height"))) {
+                svg.setAttribute("height", String(newH));
+              }
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function fallbackToMermaid(container, source, diagram, tokenMap) {
       if (diagram && typeof diagram.destroy === "function") diagram.destroy();
       var pre = document.createElement("pre");
       pre.className = "mermaid";
@@ -599,6 +749,9 @@
         .then(function (mermaid) {
           return mermaid.run({ nodes: [pre] });
         })
+        .then(function () {
+          restoreSankeySvg(pre, tokenMap);
+        })
         .catch(function (e) {
           console.error("[pele] mermaid fallback failed:", e);
         });
@@ -606,20 +759,47 @@
 
     // hexo-filter-mermaid-diagrams 会把 ```mermaid 代码块转换为 <pre class="mermaid">
     document.querySelectorAll("pre.mermaid").forEach(function (el) {
-      var source = el.textContent;
+      var rawSource = el.textContent;
+      var encoded = encodeSankeyNonAscii(rawSource);
+      var source = encoded.source;
+      var tokenMap = encoded.tokenMap;
+
       var container = document.createElement("div");
       container.className = "pele-diagram";
       el.replaceWith(container);
+
+      var observer = null;
+      var restoring = false;
+      var applyRestore = function () {
+        if (!tokenMap || restoring) return;
+        restoring = true;
+        try {
+          restoreSankeySvg(container, tokenMap);
+        } finally {
+          restoring = false;
+        }
+      };
+
+      if (tokenMap && typeof MutationObserver !== "undefined") {
+        observer = new MutationObserver(function () {
+          applyRestore();
+        });
+        observer.observe(container, { childList: true, subtree: true });
+      }
 
       var diagram = null;
       var failed = false;
       var handleError = function (error) {
         console.warn("[pele] render failed:", error);
+        if (observer) {
+          observer.disconnect();
+          observer = null;
+        }
         if (!fallback || !mermaidCdn || failed) return;
         failed = true;
         // onError 可能在 mount() 返回之前同步触发，延迟执行以拿到 diagram
         setTimeout(function () {
-          fallbackToMermaid(container, source, diagram);
+          fallbackToMermaid(container, source, diagram, tokenMap);
         }, 0);
       };
 
@@ -629,6 +809,7 @@
           source,
           Object.assign({}, options, { onError: handleError })
         );
+        applyRestore();
       } catch (e) {
         handleError(e);
       }
